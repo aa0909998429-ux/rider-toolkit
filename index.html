@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>騎士工具箱</title>
+<meta name="claude:search" content="機車騎士 App 的可點選原型，裝在手機外框裡：模擬 GPS 時速與測速照相提醒、會依降雨機率換裝的雨衣吉祥物、台灣縣市六角格地圖打卡遊戲、電子發票與拍收據的油耗記帳、保養提醒與 AI 機車顧問對話，以及會隨騎乘里程升級、超速會被扣經驗的騎士寵物。註冊時選真實品牌車款並上傳自己的車照，騎車賺抽卡券抽依售價分 N、R、SR、SSR 等級的機車卡。紅色車殼與深色儀表配色。也可稱為機車 App mockup、騎士助手、環島集章遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday hobby app, sporty and playful, shown as a shipped product
+   IDEA a rider's phone app: the instrument cluster, the weather sidekick, the stamp book of Taiwan, the logbook, the mechanic friend
+   PICTURE the phone itself; inside, each tab leads with its own large graphic (speed dial, raincoat mascot, hex map of Taiwan)
+   COLOUR tank red page field, charcoal cluster, white app ground; lime accent on the dial; sky blue only on the weather tab
+   TYPE Saira Condensed for numbers and titles + Noto Sans TC for text
+   LAYOUT laptop: intro left on red, phone right; phone: the app fills the screen with a bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#17191d,#eceef1);--mute:light-dark(#5b6068,#a3a9b2);--red:light-dark(#b8132b,#c41f38);--page:light-dark(#b8132b,#5c0b17);--panel:light-dark(#f3f3f4,#1b1e23);--line:light-dark(#dcdde0,#2e323a);--go:light-dark(#2d7a10,#b6e64a);--warn:light-dark(#c2410c,#ff8f52);--sky:light-dark(#cfe3f3,#1c2b3a);--lime:#c8f03c;--dash:#15171b;--yel:#f2c230}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.num,h1,h2,h3{font-family:"Saira Condensed","Noto Sans TC",sans-serif}
+.stage{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,72px);align-items:center;max-width:1240px;margin:0 auto;padding:24px max(5vw,16px)}
+.intro{color:#fff}
+.intro h1{font-size:clamp(36px,4.6vw,52px);line-height:1.05;margin:0 0 12px}
+.intro p{margin:0 0 18px;max-width:30em;opacity:.92}
+.feat{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:30em}
+.feat button{width:100%;text-align:left;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:14px;padding:10px 14px;min-height:56px}
+.feat button b{display:block}
+.feat button span{font-size:14px;opacity:.85}
+.feat button:hover{background:rgba(255,255,255,.18)}
+.intro small{display:block;margin-top:14px;font-size:13px;opacity:.8;max-width:34em}
+.phone{width:390px;height:min(844px,calc(100svh - 48px));min-height:640px;border:10px solid #0d0e10;border-radius:48px;background:var(--bg);overflow:hidden;display:grid;grid-template-rows:30px minmax(0,1fr) auto;box-shadow:0 24px 0 rgba(0,0,0,.18);position:relative}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:0 24px;font:600 13px system-ui,sans-serif;color:var(--ink)}
+.main{overflow-y:auto;overflow-x:hidden;position:relative}
+.scr{display:none;padding:8px 18px 24px}
+.scr.on{display:block}
+.scr h2{font-size:30px;line-height:1.05;margin:4px 0 2px}
+.sub{color:var(--mute);margin:0 0 12px;font-size:14px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding:4px 4px 10px}
+.tabs button{border:0;background:none;color:var(--mute);display:grid;justify-items:center;gap:2px;font-size:12px;min-height:52px;padding:4px 0;border-radius:12px}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--red);font-weight:700}
+.tabs.lock button:not([data-t=ride]){opacity:.35}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,label.btn:focus-within{outline:3px solid var(--lime);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 14px;cursor:pointer;background:var(--bg)}
+.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row>*{flex:1 1 auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.card h3{font-size:20px;margin:0 0 6px}
+input[type=number],input[type=date],input[type=time],input[type=text],select,textarea{font:16px "Noto Sans TC",sans-serif;width:100%;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--red);min-height:40px}
+label.f{font-size:13px;color:var(--mute)}
+.meter{height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:6px;background:var(--red)}
+.nw{white-space:nowrap;font-variant-numeric:tabular-nums}
+.x{min-height:34px;padding:0 10px;font-size:13px;color:var(--mute)}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--dash);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:5}
+.toast.on{opacity:1;transform:none}
+/* ride */
+.dial{background:var(--dash);color:#fff;border-radius:24px;padding:10px 10px 14px}
+.fig{position:relative;height:230px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.stats b{display:block;font:700 22px/1.1 "Saira Condensed",sans-serif;white-space:nowrap}
+.stats span{font-size:12px;color:#a8aeb6}
+.cam{display:none;margin-top:12px;border-radius:16px;padding:12px 14px;background:var(--yel);color:#15171b;align-items:center;gap:12px}
+.cam.on{display:flex}
+.cam.over{background:#e0263f;color:#fff}
+.lim{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;border:6px solid #e0263f;display:grid;place-items:center;font:700 22px "Saira Condensed",sans-serif;color:#15171b}
+.cam b{display:block;font-size:17px}
+.camlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.camlist li{display:flex;justify-content:space-between;gap:8px}
+/* rain */
+.sky{border-radius:24px;background:var(--sky);position:relative;overflow:hidden;transition:background .4s}
+.sky svg{display:block;width:100%;height:auto}
+.sky .say{position:absolute;left:12px;right:12px;bottom:10px;background:var(--bg);border-radius:14px;padding:8px 12px;font-size:14px;font-weight:500}
+[data-lv],[data-mx]{transition:opacity .3s}
+.drops line{stroke:#5b8fd6;stroke-width:3;stroke-linecap:round}
+@media(prefers-reduced-motion:no-preference){.drops.go{animation:fall .7s linear infinite}}
+@keyframes fall{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+.idx{display:flex;align-items:center;gap:10px;margin-top:12px}
+.idx svg{width:28px;height:28px}
+.pop{font:700 34px/1 "Saira Condensed",sans-serif;color:var(--red);margin-left:auto}
+.hours{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;align-items:end;height:90px}
+.hours i{display:block;background:color-mix(in srgb,#5b8fd6 70%,var(--panel));border-radius:4px 4px 0 0}
+.hours i.c{background:var(--red)}
+.hl{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;font-size:11px;color:var(--mute);margin-top:4px}
+.push{display:flex;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px 12px;font-size:14px}
+.push i{flex:none;width:36px;height:36px;border-radius:10px;background:var(--red);display:grid;place-items:center;color:#fff;font:700 18px "Saira Condensed",sans-serif;font-style:normal}
+/* map */
+.big{font:700 40px/1 "Saira Condensed",sans-serif;color:var(--red)}
+.map{position:relative;height:360px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map polygon{cursor:pointer;stroke:var(--bg);stroke-width:2}
+.map g.sel polygon{stroke:var(--ink);stroke-width:3}
+.map text{font:700 12px "Noto Sans TC",sans-serif;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.badge{text-align:center;font-size:12px;color:var(--mute)}
+.badge i{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 4px;border-radius:50%;border:3px dashed var(--line);font:700 14px "Saira Condensed",sans-serif;font-style:normal}
+.badge.got{color:var(--ink)}
+.badge.got i{border:3px solid var(--red);background:var(--red);color:#fff}
+.stamp{width:84px;height:84px;border-radius:50%;border:4px double var(--red);color:var(--red);display:grid;place-items:center;text-align:center;font-weight:700;font-size:13px;line-height:1.2;transform:rotate(-12deg);flex:none;padding:6px}
+.stamp.no{border-color:var(--line);color:var(--mute);border-style:dashed;transform:none}
+@media(prefers-reduced-motion:no-preference){.stamp.pop{animation:stampin .45s cubic-bezier(.2,1.6,.4,1)}}
+@keyframes stampin{from{transform:scale(2.2) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(-12deg);opacity:1}}
+/* fuel */
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px}
+.kpi b{display:block;font:700 26px/1.1 "Saira Condensed",sans-serif;white-space:nowrap}
+.kpi span{font-size:12px;color:var(--mute)}
+.fl{list-style:none;margin:0;padding:0}
+.fl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.fl small{color:var(--mute);font-size:12px}
+.src{font-size:12px;border-radius:999px;padding:1px 8px;margin-left:6px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.src.inv{border-color:var(--go);color:var(--go)}
+.src.ph{border-color:var(--warn);color:var(--warn)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+/* pet */
+.pet{border-radius:24px;background:color-mix(in srgb,#ff8a3d 20%,var(--bg));position:relative;overflow:hidden}
+.pet svg{display:block;width:100%;height:auto;cursor:pointer}
+.pet svg [data-acc],.pet svg [data-face],.pet svg #ticket{transition:opacity .3s}
+.lvtag{position:absolute;left:12px;top:10px;background:var(--dash);color:#fff;border-radius:12px;padding:4px 10px;font:700 18px "Saira Condensed",sans-serif}
+.lvtag span{font:500 13px "Noto Sans TC",sans-serif;margin-left:6px;color:#c8f03c}
+.heart{position:absolute;font-size:28px;color:#e0263f;pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:no-preference){.heart.go{animation:up 1s ease-out}}
+@keyframes up{0%{opacity:1;transform:translateY(0) scale(.6)}100%{opacity:0;transform:translateY(-70px) scale(1.3)}}
+.pm{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px;font-size:14px}
+.rw{list-style:none;margin:0;padding:0}
+.rw li{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rw li.lock{color:var(--mute)}
+.rw .lv{font:700 18px "Saira Condensed",sans-serif;color:var(--red)}
+.rules{margin:0;padding-left:1.2em;font-size:14px}
+.log{list-style:none;margin:0;padding:0;font-size:14px}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.plus{color:var(--go);font-weight:700}
+.minus{color:var(--red);font-weight:700}
+/* cards */
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mc{--tc:#8a9099;border-radius:12px;padding:5px 5px 7px;border:3px solid var(--tc);background:var(--bg);font-size:11px;line-height:1.3;position:relative;overflow:hidden;text-align:center}
+.mc .tr{display:flex;justify-content:space-between;align-items:center;padding:0 2px 3px}
+.mc .tr b{font:700 15px "Saira Condensed",sans-serif;color:var(--tc)}
+.mc svg,.mc img{width:100%;aspect-ratio:16/10;height:auto;display:block;background:radial-gradient(ellipse at 50% 20%,#454b55,#15171b 75%);border-radius:8px;object-fit:cover}
+.mc .nm{display:block;font-weight:700;font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc .pr{display:block;font:700 14px "Saira Condensed",sans-serif;color:var(--tc)}
+.mc .dup{position:absolute;right:6px;top:30px;background:var(--dash);color:#fff;border-radius:8px;padding:0 6px;font-size:11px}
+.mc.no{opacity:.5}
+.mc.no svg{filter:grayscale(1) brightness(.55)}
+.mc.mine{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:center;text-align:left}
+.mc.mine .nm{font-size:17px;white-space:normal}
+.mc.SSR{background:linear-gradient(135deg,color-mix(in srgb,#e8b622 18%,var(--bg)),var(--bg) 60%)}
+.mc.SSR::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);background-size:250% 100%;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.mc.SSR::after{animation:holo 2.6s linear infinite}.mc.flip{animation:flip .6s ease-out}}
+@keyframes holo{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes flip{from{transform:rotateY(90deg) scale(.8)}to{transform:none}}
+#reveal{margin-top:12px}
+#reveal .one{max-width:230px;margin:0 auto}
+#reveal .one .mc{font-size:13px}
+#reveal .one .nm{font-size:18px}
+#reveal .one .pr{font-size:20px}
+#reveal .ten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#reveal .ten .mc{font-size:10px;padding:3px}
+#reveal .ten .nm{font-size:10px}
+#reveal .ten .pr{font-size:11px}
+.new{display:inline-block;background:#e0263f;color:#fff;border-radius:6px;padding:0 5px;font-size:10px;font-weight:700}
+.rates{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.rates b{font:700 17px "Saira Condensed",sans-serif}
+/* onboarding + garage */
+.ob{position:absolute;inset:30px 0 0;background:var(--bg);z-index:6;overflow-y:auto;padding:12px 18px 24px;display:none}
+.ob.on{display:block}
+.ob h2{font-size:32px;line-height:1.05;margin:6px 0 4px}
+.steps{display:flex;gap:6px;margin:4px 0 12px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--red)}
+.obp{display:none}
+.obp.on{display:block}
+.obp .fld{margin-top:10px}
+.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.types button{display:grid;justify-items:center;gap:2px;padding:8px;min-height:100px;border-radius:14px;font-weight:700}
+.types button[aria-pressed=true]{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--bg));color:var(--red)}
+.types svg{width:100%;max-width:130px;height:auto}
+.show{background:radial-gradient(ellipse at 50% 15%,#454b55,#15171b 72%);border-radius:22px;padding:8px 8px 12px;color:#fff;text-align:center}
+.show svg{width:100%;height:auto;display:block}
+.show b{display:block;font:700 22px/1.1 "Saira Condensed","Noto Sans TC",sans-serif}
+.show span{font-size:13px;color:#a8aeb6}
+.plate{display:inline-block;border-radius:6px;padding:1px 12px;font:700 22px/1.3 "Saira Condensed",sans-serif;letter-spacing:.06em;border:2px solid #15171b;margin-top:6px;white-space:nowrap}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--red)}
+.obnav{display:flex;gap:8px;margin-top:16px}
+.obnav .pri{flex:2}
+.obnav button{flex:1}
+.err{color:var(--red);font-size:13px;min-height:1.2em;margin:4px 0 0}
+.link{border:0;background:none;color:var(--mute);text-decoration:underline;width:100%;margin-top:6px}
+.garage{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:center;margin-bottom:12px}
+/* care */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:12px;padding:3px;gap:3px;margin-bottom:6px}
+.seg button{border:0;background:none;min-height:40px}
+.seg button.on{background:var(--bg);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.ci .meter{grid-column:1/-1}
+.chat{display:grid;gap:10px;margin:8px 0 12px}
+.msg{max-width:88%;padding:10px 12px;border-radius:16px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.u{justify-self:end;background:var(--red);color:#fff;border-bottom-right-radius:4px}
+.msg.a{justify-self:start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.a b{display:block;color:var(--red);margin-top:6px}
+.msg.a b:first-child{margin-top:0}
+.msg img{max-width:100%;border-radius:10px;display:block;margin-bottom:6px}
+.demo{font-size:12px;color:var(--mute);text-align:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;font-size:13px;min-height:36px;border-radius:999px}
+.ask{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:end;margin-top:8px}
+.ask textarea{resize:none;height:44px}
+@media(max-width:760px){
+  body{background:var(--bg)}
+  .stage{display:block;padding:0;height:100%}
+  .intro{display:none}
+  .phone{width:100%;height:100%;min-height:0;border:0;border-radius:0;box-shadow:none;grid-template-rows:minmax(0,1fr) auto}
+  .sbar{display:none}
+  .ob{inset:0}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="intro">
+    <h1>騎士 App 原型</h1>
+    <p>點右邊手機裡的分頁試用，或從下面直接跳過去。GPS、推播、電子發票在原型中用模擬資料示範；AI 顧問和拍收據辨識是真的會回答。</p>
+    <ul class="feat">
+      <li><button data-ob="1"><b>註冊與我的車</b><span>選車種、品牌、車款，打造可換色、掛車牌的車模型</span></button></li>
+      <li><button data-go="ride"><b>騎乘儀表</b><span>GPS 時速、騎乘模式鎖定、測速照相提醒、自動累計里程</span></button></li>
+      <li><button data-go="rain"><b>雨衣吉祥物</b><span>依通勤時段的降雨機率換裝，出門前推播提醒</span></button></li>
+      <li><button data-go="map"><b>台灣打卡地圖</b><span>騎進鄉鎮才解鎖，368 鄉鎮、景點章與徽章</span></button></li>
+      <li><button data-go="fuel"><b>油耗記帳</b><span>同步電子發票載具、拍收據自動辨識</span></button></li>
+      <li><button data-go="care"><b>保養與 AI 顧問</b><span>里程提醒，描述問題或拍照，給出能不能騎與下一步</span></button></li>
+      <li><button data-go="pet"><b>騎士夥伴</b><span>騎越遠等級越高、解鎖配件；超速會扣經驗、心情變差</span></button></li>
+    </ul>
+    <small>示範資料：路線、天氣、地圖進度、發票皆為假資料。保養間隔與費用為常見速克達概略值，請以車主手冊與車行為準。</small>
+  </div>
+
+  <div class="phone">
+    <div class="sbar"><span id="clock">9:41</span><span>5G ▮▮▮</span></div>
+    <div class="main" id="main">
+
+      <section class="scr" id="s-ride">
+        <h2>騎乘</h2>
+        <p class="sub" id="rideSub">停車中，按下開始模擬一段通勤路線</p>
+        <div class="dial">
+          <div class="fig" id="spdBox"><svg id="spd" role="img" aria-label="時速表"></svg></div>
+          <div class="stats">
+            <div><b id="sKm">0.00</b><span>公里</span></div>
+            <div><b id="sT">0:00</b><span>時間</span></div>
+            <div><b id="sAvg">0</b><span>平均 km/h</span></div>
+            <div><b id="sMax">0</b><span>最高 km/h</span></div>
+          </div>
+        </div>
+        <div class="cam" id="cam" role="status"><span class="lim" id="camLim">50</span><div><b id="camT">前方 300 m 測速照相</b><span id="camS">目前時速在限速內</span></div></div>
+        <div class="row" style="margin-top:12px">
+          <button class="pri" id="go">開始模擬騎乘</button>
+          <button id="snd" aria-pressed="false">引擎聲：關</button>
+        </div>
+        <button id="brake" style="width:100%;margin-top:8px;touch-action:none;user-select:none;-webkit-user-select:none">按住減速（看到測速提醒時用）</button>
+        <div class="card">
+          <h3>路線上的測速照相</h3>
+          <ul class="camlist" id="camList"></ul>
+          <p class="sub" style="margin:8px 0 0">正式版讀取手機 GPS，每秒更新時速；測速點來自警政署開放資料。原型時間快轉 4 倍。</p>
+        </div>
+      </section>
+
+      <section class="scr" id="s-rain">
+        <h2>帶雨衣了嗎</h2>
+        <p class="sub">臺北市大安區・今天 12/9（示範預報）</p>
+        <div class="sky" id="sky">
+          <svg viewBox="0 0 240 210" aria-label="雨衣吉祥物" role="img">
+            <g data-mx="1"><circle cx="200" cy="38" r="20" fill="#ffd34d"/><circle cx="200" cy="38" r="28" fill="#ffd34d" opacity=".25"/></g>
+            <g data-lv="1" fill="#fff" opacity=".9"><ellipse cx="48" cy="40" rx="26" ry="13"/><ellipse cx="66" cy="32" rx="18" ry="13"/></g>
+            <g data-lv="3" fill="#7d8a99"><ellipse cx="150" cy="30" rx="34" ry="15"/><ellipse cx="176" cy="24" rx="22" ry="15"/><ellipse cx="128" cy="26" rx="18" ry="12"/></g>
+            <g data-lv="3"><g class="drops" id="drops"><line x1="30" y1="60" x2="26" y2="72"/><line x1="70" y1="80" x2="66" y2="92"/><line x1="200" y1="70" x2="196" y2="82"/><line x1="160" y1="56" x2="156" y2="68"/><line x1="215" y1="110" x2="211" y2="122"/><line x1="22" y1="120" x2="18" y2="132"/><line x1="120" y1="40" x2="116" y2="52"/></g></g>
+            <ellipse cx="120" cy="196" rx="74" ry="9" fill="#000" opacity=".12"/>
+            <ellipse data-lv="5" cx="120" cy="196" rx="100" ry="12" fill="#5b8fd6" opacity=".55"/>
+            <g stroke="#15171b" stroke-width="9" stroke-linecap="round"><line x1="100" y1="168" x2="98" y2="190"/><line x1="140" y1="168" x2="142" y2="190"/></g>
+            <g data-lv="4" fill="var(--yel)"><rect x="88" y="176" width="20" height="18" rx="4"/><rect x="132" y="176" width="20" height="18" rx="4"/></g>
+            <g data-lv="5" fill="#2fae5a"><path d="M100 190 L72 202 L104 202Z"/><path d="M140 190 L168 202 L136 202Z"/></g>
+            <g stroke="#15171b" stroke-width="8" stroke-linecap="round"><line x1="64" y1="132" x2="44" y2="152"/><line x1="176" y1="132" x2="196" y2="152"/></g>
+            <path d="M60 140 Q58 54 120 52 Q182 54 180 140 Q180 168 156 170 L84 170 Q60 168 60 140Z" fill="#b8132b"/>
+            <path d="M72 96 Q78 64 116 60" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35"/>
+            <path d="M84 170 L156 170 Q170 168 176 150 L64 150 Q70 168 84 170Z" fill="#8c0f22"/>
+            <rect x="74" y="86" width="92" height="46" rx="23" fill="#15171b"/>
+            <path d="M84 96 L104 96" stroke="#fff" stroke-width="3" opacity=".25" stroke-linecap="round"/>
+            <g data-lv="0" data-mx="5"><circle cx="102" cy="109" r="9" fill="#fff"/><circle cx="138" cy="109" r="9" fill="#fff"/><circle cx="104" cy="111" r="4" fill="#15171b"/><circle cx="140" cy="111" r="4" fill="#15171b"/></g>
+            <g data-mx="0"><rect x="88" y="100" width="28" height="18" rx="8" fill="#000"/><rect x="124" y="100" width="28" height="18" rx="8" fill="#000"/><line x1="116" y1="106" x2="124" y2="106" stroke="#000" stroke-width="3"/><line x1="92" y1="104" x2="100" y2="104" stroke="#c8f03c" stroke-width="2"/></g>
+            <path d="M108 154 Q120 162 132 154" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <g data-lv="2" data-mx="2"><line x1="198" y1="150" x2="206" y2="96" stroke="#15171b" stroke-width="3"/><path d="M200 140 L214 100 L202 98 Z" fill="#2f6fd0"/><path d="M198 150 q-2 8 6 8" fill="none" stroke="#15171b" stroke-width="3"/></g>
+            <g data-lv="3"><path d="M58 128 Q120 120 182 128 L196 186 Q120 194 44 186Z" fill="var(--yel)"/><path d="M58 128 Q120 120 182 128" fill="none" stroke="#c99a12" stroke-width="3"/><circle cx="120" cy="148" r="3" fill="#c99a12"/><circle cx="120" cy="164" r="3" fill="#c99a12"/><path d="M108 140 Q120 148 132 140" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+            <g data-lv="5"><path d="M170 96 Q186 92 186 70 L186 40" fill="none" stroke="var(--lime)" stroke-width="7" stroke-linecap="round"/><rect x="180" y="32" width="12" height="10" rx="3" fill="#ff7a3d"/></g>
+          </svg>
+          <div class="say" id="say"></div>
+        </div>
+        <div class="idx"><span>雨衣指數</span><span id="umb" class="row" style="flex:0 1 auto;gap:2px"></span><span class="pop" id="popV">60%</span></div>
+        <label class="f" for="popR">拖拉試試不同降雨機率</label>
+        <input type="range" id="popR" min="0" max="100" step="5">
+        <div class="card">
+          <h3>今天每小時降雨機率</h3>
+          <div class="hours" id="hours"></div>
+          <div class="hl" id="hl"></div>
+          <div class="g2" style="margin-top:10px">
+            <div><label class="f" for="t1">上班出門</label><input type="time" id="t1"></div>
+            <div><label class="f" for="t2">下班出發</label><input type="time" id="t2"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>推播預覽</h3>
+          <div class="push"><i>騎</i><div><b id="pushT"></b><br><span id="pushB"></span></div></div>
+          <div class="row" style="margin-top:10px"><span id="streak" style="flex:1 1 60%"></span><button id="brought">今天有帶</button></div>
+        </div>
+      </section>
+
+      <section class="scr" id="s-map">
+        <h2>台灣打卡地圖</h2>
+        <p class="sub">GPS 偵測到你騎進新的鄉鎮就自動解鎖。點縣市看進度。</p>
+        <div class="row" style="align-items:baseline"><span class="big" id="mTown">0</span><span id="mSub" style="flex:2 1 auto"></span></div>
+        <div class="meter" style="margin-top:6px"><i id="mBar"></i></div>
+        <div class="map"><svg id="tw" role="img" aria-label="台灣縣市打卡地圖"></svg></div>
+        <div class="card" id="cty"></div>
+        <div class="card"><h3>徽章</h3><div class="badges" id="badges"></div></div>
+      </section>
+
+      <section class="scr" id="s-fuel">
+        <h2>油耗記帳</h2>
+        <p class="sub">電子發票自動入帳，拍收據也能辨識。</p>
+        <p class="card" id="evNote" hidden style="font-size:14px;margin:0 0 12px">你騎的是電動車：正式版這裡會改記充電費與換電資費方案，原型先沿用油耗畫面。</p>
+        <div class="kpi" id="kpi"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="pri" id="sync">同步電子發票載具</button>
+          <label class="btn" id="ocrBtn">拍收據辨識<input type="file" accept="image/*" id="ocr"></label>
+        </div>
+        <p class="sub" id="ocrMsg" style="margin:8px 0 0"></p>
+        <form class="card" id="ff">
+          <h3>新增一筆</h3>
+          <div class="g2">
+            <div><label class="f" for="fD">日期</label><input type="date" id="fD" required></div>
+            <div><label class="f" for="fO">里程 km</label><input type="number" id="fO" min="0" step="1" required></div>
+            <div><label class="f" for="fL">公升</label><input type="number" id="fL" min="0.1" step="0.01" required></div>
+            <div><label class="f" for="fP">每公升油價</label><input type="number" id="fP" min="0" step="0.1" required></div>
+          </div>
+          <button class="pri" type="submit" style="width:100%;margin-top:8px">記一筆</button>
+        </form>
+        <ul class="fl" id="fl"></ul>
+      </section>
+
+      <section class="scr" id="s-care">
+        <h2>保養</h2>
+        <div class="seg"><button id="segM" class="on">保養提醒</button><button id="segA">AI 顧問</button></div>
+        <div id="paneM">
+          <div class="garage">
+            <div class="show" id="gShow"></div>
+            <div><b id="gName" style="font-size:18px"></b><div class="sub" id="gMeta" style="margin:2px 0 8px"></div>
+              <label class="f" for="odo">目前里程 km</label><input type="number" id="odo" min="0">
+              <button id="gEdit" style="width:100%;margin-top:8px">修改我的車</button></div>
+          </div>
+          <div id="care"></div>
+        </div>
+        <div id="paneA" hidden>
+          <p class="sub" style="margin-top:6px">描述症狀或附上照片，AI 會告訴你可能原因、現在能不能騎、接下來怎麼做。</p>
+          <div class="chips" id="chips"></div>
+          <div class="chat" id="chat"></div>
+          <p class="sub" id="aiNote"></p>
+          <div class="ask">
+            <label class="btn" id="picBtn" title="附照片">照片<input type="file" accept="image/*" id="pic"></label>
+            <textarea id="q" placeholder="例如：煞車有尖銳聲" aria-label="問 AI 顧問"></textarea>
+            <button class="pri" id="send">送出</button>
+          </div>
+          <p class="sub" id="picName" style="margin:6px 0 0"></p>
+        </div>
+      </section>
+      <section class="scr" id="s-pet">
+        <h2>騎士夥伴</h2>
+        <p class="sub">騎得越遠牠越強；超速會嚇到牠。點牠可以摸摸。</p>
+        <div class="seg"><button id="segP" class="on">夥伴</button><button id="segC">機車卡</button></div>
+        <div id="paneC" hidden>
+          <div class="row" style="align-items:center;margin-top:6px">
+            <span style="flex:1 1 40%"><b class="big" id="tix">0</b> 張抽卡券</span>
+            <button class="pri" id="draw1">抽 1 張</button><button id="draw10">十連抽</button>
+          </div>
+          <p class="sub" id="pity" style="margin:6px 0 0"></p>
+          <div id="reveal"></div>
+          <div class="card"><h3 id="dexT">圖鑑</h3><div class="cgrid" id="cgrid"></div>
+            <p class="sub" style="font-size:12px;margin:8px 0 0">卡面為車種示意圖，價格為約略新車建議售價，以各品牌官網為準。「我的車」卡使用你上傳的照片。</p></div>
+          <div class="card"><h3>等級與機率</h3><div class="rates" id="rates"></div>
+            <p class="sub" style="font-size:13px;margin:8px 0 0">每 10 抽保底一張 SR 以上。抽卡券只能靠騎車獲得：註冊 +3、升級每級 +3、整趟沒超速 +1、景點蓋章 +1。</p></div>
+        </div>
+        <div id="paneP">
+        <div class="pet" id="petBox">
+          <div class="lvtag" id="lvTag">Lv.3<span>少年</span></div>
+          <svg viewBox="0 0 240 200" id="petSvg" role="img" aria-label="騎士夥伴">
+            <ellipse cx="120" cy="186" rx="56" ry="8" fill="#000" opacity=".12"/>
+            <g id="petBody">
+              <path data-acc="cape" d="M84 112 L60 178 Q120 168 180 178 L156 112Z" fill="#b8132b"/>
+              <ellipse cx="102" cy="180" rx="12" ry="6" fill="#d9661f"/><ellipse cx="138" cy="180" rx="12" ry="6" fill="#d9661f"/>
+              <path d="M120 36 C150 76 172 104 172 134 A52 48 0 0 1 68 134 C68 104 90 76 120 36Z" fill="#ff8a3d"/>
+              <path d="M88 108 Q96 84 114 62" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".4"/>
+              <ellipse cx="120" cy="152" rx="30" ry="22" fill="#ffc08a"/>
+              <path data-acc="helmet" d="M74 112 Q76 50 120 40 Q164 50 166 112Z" fill="#e8b622"/>
+              <path data-acc="helmet" d="M84 100 Q92 64 118 54" fill="none" stroke="#fff6c8" stroke-width="5" stroke-linecap="round"/>
+              <path data-acc="crown" d="M104 40 L108 22 L116 32 L120 16 L124 32 L132 22 L136 40Z" fill="#ffd34d" stroke="#c99a12" stroke-width="2"/>
+              <g data-face="happy" fill="none" stroke="#3a2416" stroke-width="4" stroke-linecap="round"><path d="M94 124 Q102 115 110 124"/><path d="M130 124 Q138 115 146 124"/><path d="M110 140 Q120 150 130 140"/></g>
+              <g data-face="ok"><circle cx="102" cy="122" r="5" fill="#3a2416"/><circle cx="138" cy="122" r="5" fill="#3a2416"/><path d="M112 142 L128 142" stroke="#3a2416" stroke-width="4" stroke-linecap="round"/></g>
+              <g data-face="sad" stroke="#3a2416" stroke-width="4" stroke-linecap="round" fill="none"><path d="M96 116 L108 128 M108 116 L96 128"/><path d="M132 116 L144 128 M144 116 L132 128"/><path d="M110 148 Q120 139 130 148"/><path d="M150 128 q4 8 0 12" stroke="#5b8fd6"/></g>
+              <circle cx="90" cy="136" r="6" fill="#ff5a6e" opacity=".35"/><circle cx="150" cy="136" r="6" fill="#ff5a6e" opacity=".35"/>
+              <g data-acc="shades"><rect x="88" y="113" width="28" height="17" rx="7" fill="#15171b"/><rect x="124" y="113" width="28" height="17" rx="7" fill="#15171b"/><line x1="116" y1="119" x2="124" y2="119" stroke="#15171b" stroke-width="3"/><line x1="93" y1="117" x2="101" y2="117" stroke="#c8f03c" stroke-width="2"/></g>
+              <g data-acc="scarf"><path d="M76 150 Q120 166 164 150 L162 162 Q120 178 78 162Z" fill="#c8f03c"/><path d="M146 160 L158 186 L146 184 L138 162Z" fill="#a8cc2a"/></g>
+              <path data-acc="bolt" d="M124 140 L112 158 L121 158 L116 172 L130 152 L121 152 L126 140Z" fill="#ffd34d" stroke="#c99a12" stroke-width="1.5"/>
+              <g id="ticket"><rect x="158" y="96" width="44" height="30" rx="3" fill="#fff" stroke="#e0263f" stroke-width="2" transform="rotate(14 180 111)"/><text x="180" y="116" font-size="12" font-weight="700" fill="#e0263f" text-anchor="middle" transform="rotate(14 180 111)">罰單</text></g>
+            </g>
+          </svg>
+          <span class="heart" id="heart">♥</span>
+        </div>
+        <div class="pm"><span>經驗</span><div class="meter"><i id="xpBar"></i></div><span class="nw" id="xpTxt"></span></div>
+        <div class="pm"><span>心情</span><div class="meter"><i id="moodBar"></i></div><span class="nw" id="moodTxt"></span></div>
+        <p class="sub" id="petHint" style="margin:8px 0 0"></p>
+        <div class="g2" style="margin-top:10px;align-items:end">
+          <div><label class="f" for="petName">名字</label><input type="text" id="petName" maxlength="8"></div>
+          <button id="petPat">摸摸（今天剩 3 次）</button>
+        </div>
+        <div class="card"><h3>等級獎勵</h3><ul class="rw" id="rw"></ul></div>
+        <div class="card"><h3>怎麼獲得經驗</h3>
+          <ul class="rules">
+            <li>每騎 1 公里 +20 經驗</li>
+            <li>整趟沒有超速：再 +30，心情 +10，撕掉罰單</li>
+            <li>景點蓋章 +50；下雨天有帶雨衣 +10</li>
+            <li>經過測速點超速：−40 經驗、心情 −20，身上會貼罰單（等級不會往下掉）</li>
+          </ul>
+        </div>
+        <div class="card"><h3>紀錄</h3><ul class="log" id="petLog"></ul></div>
+        </div>
+      </section>
+    </div>
+    <div class="ob" id="ob" role="dialog" aria-label="註冊騎士帳號">
+      <div class="steps"><i></i><i></i><i></i></div>
+      <div class="obp" id="ob1">
+        <h2>建立騎士帳號</h2>
+        <p class="sub">先認識一下你，再來看看你的車。</p>
+        <div class="fld"><label class="f" for="obNick">暱稱</label><input type="text" id="obNick" maxlength="12" placeholder="例如：阿騎"></div>
+        <p class="sub" style="margin-top:10px;font-size:13px">正式版會用手機號碼簡訊驗證登入；原型只需要暱稱。</p>
+        <p class="err" id="obErr1"></p>
+        <div class="obnav"><button class="pri" id="obN1">下一步</button></div>
+        <button class="link" id="obSkip">略過，直接看示範資料</button>
+      </div>
+      <div class="obp" id="ob2">
+        <h2>你騎什麼車？</h2>
+        <p class="sub">保養項目、AI 顧問和機車卡都會依你的車調整。</p>
+        <div class="g2 fld">
+          <div><label class="f" for="obBrand">品牌</label><select id="obBrand"></select></div>
+          <div><label class="f" for="obModel">車款</label><select id="obModel"></select></div>
+        </div>
+        <div id="obOtherBox" hidden>
+          <div class="fld"><label class="f" for="obOther">品牌與車款名稱</label><input type="text" id="obOther" maxlength="24" placeholder="例如：比雅久 Tigra 125"></div>
+          <div class="fld"><span class="f">車種</span><div class="types" id="obTypes" style="margin-top:6px"></div></div>
+        </div>
+        <p class="sub" id="obPrice" style="margin:8px 0 0"></p>
+        <div class="g2 fld">
+          <div id="obCcBox"><label class="f" for="obCc">排氣量 cc</label><input type="number" id="obCc" min="49" max="2000"></div>
+          <div><label class="f" for="obYear">出廠年份</label><select id="obYear"></select></div>
+        </div>
+        <div class="fld"><label class="f" for="obOdo">目前里程 km</label><input type="number" id="obOdo" min="0"></div>
+        <p class="err" id="obErr2"></p>
+        <div class="obnav"><button id="obB2">上一步</button><button class="pri" id="obN2">下一步</button></div>
+      </div>
+      <div class="obp" id="ob3">
+        <h2>拍下你的車</h2>
+        <p class="sub">拍一張車子側面照，它就是你在 App 裡的車模型，也會變成一張專屬機車卡。</p>
+        <div class="show" id="obShow"></div>
+        <div class="row fld">
+          <label class="btn pri" style="color:#fff">拍照或選照片<input type="file" accept="image/*" capture="environment" id="obPhoto"></label>
+          <button id="obNoPhoto" hidden>改用示意圖</button>
+        </div>
+        <p class="sub" style="font-size:13px;margin:6px 0 0">側面、整台入鏡、光線充足最好看。照片只存在你的手機裡。</p>
+        <div class="fld" id="obColorBox"><span class="f">沒有照片時，示意圖的車色</span><div class="sw" id="obColors" style="margin-top:6px"></div></div>
+        <div class="fld"><label class="f" for="obPlate">車牌（選填）</label><input type="text" id="obPlate" maxlength="8" placeholder="ABC-1234" autocapitalize="characters"></div>
+        <p class="sub" style="font-size:13px;margin-top:6px" id="plateRule"></p>
+        <div class="obnav"><button id="obB3">上一步</button><button class="pri" id="obDone">完成，開始騎</button></div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-t="ride"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>騎乘</button>
+      <button data-t="rain"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0Z"/><path d="M12 12v7a2 2 0 0 0 4 0"/></svg>天氣</button>
+      <button data-t="map"><svg viewBox="0 0 24 24"><path d="M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11Z"/><circle cx="12" cy="10" r="2"/></svg>地圖</button>
+      <button data-t="fuel"><svg viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M4 21h12M15 9h2l2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/><path d="M8 7h4"/></svg>記帳</button>
+      <button data-t="care"><svg viewBox="0 0 24 24"><path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2Z"/></svg>保養</button>
+      <button data-t="pet"><svg viewBox="0 0 24 24"><path d="M12 4C9 8 6 11 6 14.5a6 6 0 0 0 12 0C18 11 15 8 12 4Z"/><path d="M10 14h.01M14 14h.01"/></svg>夥伴</button>
+    </nav>
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('zh-TW');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ---------- data ---------- */
+const COUNTIES=[
+ ['臺北','臺北市',12,4,0,'象山步道'],['基隆','基隆市',7,5,0,'和平島'],['桃園','桃園市',13,3.5,1,'小烏來瀑布'],['新北','新北市',29,4.5,1,'九份老街'],
+ ['竹市','新竹市',3,2,2,'南寮漁港'],['竹縣','新竹縣',13,3,2,'司馬庫斯'],['宜蘭','宜蘭縣',12,4,2,'北關海潮公園'],
+ ['苗栗','苗栗縣',18,2.5,3,'龍騰斷橋'],['臺中','臺中市',29,3.5,3,'高美濕地'],['花蓮','花蓮縣',13,4.5,3,'清水斷崖'],
+ ['彰化','彰化縣',26,2,4,'八卦山大佛'],['南投','南投縣',13,3,4,'武嶺'],['臺東','臺東縣',16,4,4,'伯朗大道'],
+ ['雲林','雲林縣',20,1.5,5,'北港朝天宮'],['嘉市','嘉義市',2,2.5,5,'檜意森活村'],['嘉縣','嘉義縣',18,3.5,5,'阿里山'],
+ ['臺南','臺南市',37,2,6,'安平古堡'],['高雄','高雄市',38,3,6,'旗津'],['屏東','屏東縣',33,2.5,7,'鵝鑾鼻燈塔'],
+ ['澎湖','澎湖縣',6,0.3,5,'跨海大橋'],['金門','金門縣',6,0.3,3,'莒光樓'],['連江','連江縣',4,0.3,1,'北海坑道']];
+const ISL=['澎湖','金門','連江'];
+const BADGES=[['北台灣制霸','北',['臺北','新北','基隆','桃園']],['東海岸','東',['宜蘭','花蓮','臺東']],['離島達人','島',ISL],['本島環島','環',COUNTIES.map(c=>c[0]).filter(n=>!ISL.includes(n))]];
+const PROFILE=[[3,0],[9,48],[6,54],[5,28],[3,0],[8,58],[9,63],[6,44],[5,0]];
+const CAMS=[{at:.55,lim:50,t:'固定測速'},{at:1.3,lim:60,t:'固定測速'},{at:2.05,lim:50,t:'區間測速終點'}];
+const HOURS=[20,30,30,20,20,30,40,50,60,70,80,70,60,40,30,20];
+const INVOICES=[['台灣中油 大安站',4.62,30.1],['台塑石油 信義站',5.08,30.0],['全國加油站 復興站',4.85,29.9]];
+const DEMO=[{r:'user',t:'儀表板黃色引擎燈一直亮，但騎起來正常'},{r:'assistant',t:'【可能原因】\n1. 含氧感知器或其接頭髒污、鬆脫（最常見）\n2. 噴油系統偵測到混合比偏差，例如空濾太髒\n3. 電瓶電壓不穩造成誤報\n【現在能不能騎】\n可以小心騎到車行，避免長途和高速。\n【接下來怎麼做】\n1. 熄火 10 分鐘再發動，看燈會不會熄\n2. 你的空濾快到更換里程，可以一起處理\n3. 到車行讀故障碼（約 100–300 元），清潔感知器；若要更換含氧感知器約 1,500–3,000 元'}];
+
+/* ---------- bikes ---------- */
+const TYPES=[['scooter','速克達'],['manual','檔車'],['sport','重機'],['ev','電動車']];
+/* [brand, model, type, cc, approx. Taiwan list price NT$] from public price reports, Dec 2026 */
+const MODELS=[
+  ['光陽','Laddi 115','scooter',115,53000],['光陽','GP 125','scooter',125,59000],['光陽','K1 125','scooter',125,77800],['光陽','RTS R 165','scooter',165,114500],
+  ['三陽','迪爵 125','scooter',125,70000],['三陽','CLBCU 125','scooter',125,84000],
+  ['山葉','RS NEO 125','scooter',125,77000],['山葉','BWS 125','scooter',125,94000],['山葉','AUGUR 155','scooter',155,111000],
+  ['Gogoro','Viva Mix','ev',0,63980],['Gogoro','SuperSport','ev',0,89980],['Gogoro','Pulse','ev',0,109980],
+  ['Suzuki','GSX-8T','manual',776,418000],['Suzuki','GSX-8TT','sport',776,438000],
+  ['Kawasaki','Z900','manual',948,456000],['Honda','CB1000F','manual',999,508000],
+  ['Kawasaki','Z900RS','manual',948,666000],['Kawasaki','Z900RS SE','manual',948,747000]];
+const BRANDS=[...new Set(MODELS.map(m=>m[0]))];
+const TIERS=[['N','普通',0,'#8a9099',55],['R','稀有',80000,'#2f6fd0',30],['SR','超稀有',150000,'#8b3fd1',12],['SSR','傳說',600000,'#e8b622',3]];
+const tierOf=p=>{let t=TIERS[0];for(const x of TIERS)if(p>=x[2])t=x;return t};
+const money=p=>p>=10000?(p/10000).toFixed(p%10000?1:0).replace(/\.0$/,'')+' 萬':fmt(p);
+const COLORS=[['#1f4fbf','賽車藍'],['#c8102e','競速紅'],['#2a2c31','消光黑'],['#eef0f2','珍珠白'],['#8a9099','水泥灰'],['#f2c230','亮黃'],['#3e6b4f','軍綠'],['#f19cb7','櫻花粉']];
+const CARE_T={
+  scooter:[['機油',1000],['齒輪油',3000],['空氣濾清器',6000],['火星塞',8000],['傳動皮帶',15000],['煞車油',20000]],
+  manual:[['機油',1500],['鏈條清潔上油',500],['鏈條齒盤組',15000],['空氣濾清器',6000],['火星塞',8000],['煞車油',20000]],
+  sport:[['機油',5000],['機油濾芯',10000],['鏈條清潔上油',800],['空氣濾清器',12000],['火星塞',16000],['冷卻液',24000],['煞車油',20000]],
+  ev:[['定期檢查',3000],['煞車來令片',8000],['輪胎',10000],['傳動皮帶',20000],['煞車油',20000]]};
+const defaultBike=()=>({type:'scooter',brand:'山葉',model:'BWS 125',cc:125,year:2023,color:'#1f4fbf',plate:'MRT-5566',price:94000,photo:''});
+const typeName=t=>(TYPES.find(x=>x[0]===t)||TYPES[0])[1];
+const bikeName=b=>b.brand==='其他'?(b.model||'我的車'):`${b.brand} ${b.model}`;
+function plateStyle(b){
+  if(b.type==='ev')return ['#fff','#1d8a3a','電動機車：白底綠字'];
+  if(b.cc>550)return ['#c8102e','#fff','大型重型（550cc 以上）：紅牌'];
+  if(b.cc>250)return ['#f2c230','#15171b','大型重型（250–550cc）：黃牌'];
+  return ['#fff','#15171b','普通重型（250cc 以下）：白底黑字'];
+}
+const wheel=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#0d0e10"/><circle cx="${x}" cy="${y}" r="${r*.64}" fill="#6b7178"/><circle cx="${x}" cy="${y}" r="${r*.52}" fill="#2a2d33"/>`+[0,72,144,216,288].map(a=>{const q=a*Math.PI/180;return `<line x1="${x}" y1="${y}" x2="${(x+r*.5*Math.cos(q)).toFixed(1)}" y2="${(y+r*.5*Math.sin(q)).toFixed(1)}" stroke="#6b7178" stroke-width="3"/>`}).join('')+`<circle cx="${x}" cy="${y}" r="${r*.16}" fill="#c9ced4"/>`;
+function bikeSVG(t,c,label){
+  const dk=`color-mix(in srgb,${c} 66%,#000)`;
+  const P=(d,f)=>`<path d="${d}" style="fill:${f}" stroke="rgba(0,0,0,.3)" stroke-width="1.5" stroke-linejoin="round"/>`;
+  const H=d=>`<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>`;
+  const L=(x1,y1,x2,y2,col,w,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${extra}/>`;
+  let s='<ellipse cx="160" cy="188" rx="132" ry="8" fill="#000" opacity=".35"/>';
+  if(t==='scooter'||t==='ev'){
+    s+=wheel(78,160,26)+wheel(242,160,26);
+    s+=L(124,58,78,160,'#9aa0a8',7);
+    if(t==='scooter')s+=L(196,154,278,146,'#b9bec5',9)+L(272,146,284,145,'#6b7178',9);
+    s+=P('M52 150 Q56 128 78 126 Q100 128 104 146 L98 148 Q94 134 78 134 Q62 134 58 150Z',c);
+    s+=`<rect x="118" y="138" width="80" height="12" rx="4" fill="#2a2d33"/>`;
+    s+=P('M104 150 Q106 96 120 60 L146 54 Q138 96 146 146Z',c);
+    s+=P('M180 152 Q182 112 212 98 L282 92 Q300 106 292 134 L270 152Z',c);
+    s+=P('M188 152 Q192 130 214 122 L288 120 Q288 138 270 152Z',dk);
+    s+=`<path d="M204 97 Q238 80 290 88 L288 98 L210 102Z" fill="#23262b"/><rect x="286" y="100" width="11" height="8" rx="3" fill="#e0263f"/>`;
+    s+=L(108,42,148,46,'#2a2d33',7);
+    s+=P('M112 52 Q126 40 150 46 L148 58 Q128 56 116 62Z',c);
+    s+=`<ellipse cx="111" cy="76" rx="7" ry="11" fill="#fff6c8"/>`;
+    s+=H('M126 64 Q118 100 116 140')+H('M216 102 Q250 96 282 96');
+    if(t==='ev')s+=`<path d="M238 106 L228 124 L237 124 L231 140 L248 118 L239 118 L245 106Z" fill="#c8f03c" stroke="#15171b" stroke-width="1"/>`;
+  }else if(t==='manual'){
+    s+=wheel(76,150,32)+wheel(248,150,32);
+    s+=L(186,140,248,150,'#3a3f48',8)+L(190,147,248,157,'#15171b',3,'stroke-dasharray="3 3"');
+    s+=L(168,150,282,128,'#b9bec5',8)+L(276,129,290,126,'#6b7178',9);
+    s+=`<rect x="128" y="104" width="64" height="46" rx="8" fill="#3a3f48"/>`+[136,146,156,166,176].map(x=>L(x,110,x,144,'#565c66',3)).join('');
+    s+=L(114,62,76,150,'#b9bec5',7)+L(128,98,202,92,'#2a2d33',5)+L(202,92,188,140,'#2a2d33',5);
+    s+=P('M52 128 Q74 108 100 124 L96 129 Q76 117 56 132Z',c);
+    s+=P('M118 96 Q132 70 170 70 Q196 72 204 92 Q168 104 122 104Z',c)+H('M132 82 Q152 73 182 75');
+    s+=`<path d="M198 84 Q236 77 276 85 L272 96 L204 98Z" fill="#23262b"/>`;
+    s+=P('M204 98 L252 96 L240 118 L208 118Z',dk)+P('M262 90 L298 104 L296 110 L262 98Z',c);
+    s+=`<rect x="292" y="100" width="9" height="7" rx="2" fill="#e0263f"/>`;
+    s+=L(98,52,134,56,'#2a2d33',6)+`<circle cx="106" cy="72" r="11" fill="#fff6c8" stroke="#2a2d33" stroke-width="3"/>`;
+  }else{
+    s+=wheel(78,152,32)+wheel(250,152,32);
+    s+=L(190,142,250,152,'#3a3f48',8)+L(198,140,262,118,'#b9bec5',10)+L(258,119,270,115,'#6b7178',11);
+    s+=`<rect x="146" y="98" width="58" height="44" rx="6" fill="#3a3f48"/>`;
+    s+=L(112,72,78,152,'#c9a23c',7);
+    s+=P('M58 126 Q78 110 100 120 L98 126 Q78 118 62 130Z',dk);
+    s+=P('M68 118 Q72 78 118 64 L150 70 Q166 92 172 120 L146 140 L96 138Z',c);
+    s+=P('M96 138 L146 140 L172 120 L168 112 Q130 128 86 124Z',dk);
+    s+=`<path d="M106 66 Q118 48 142 50 L134 66Z" fill="rgba(170,200,230,.6)"/>`;
+    s+=P('M148 72 Q176 60 208 70 L202 96 L160 98Z',c);
+    s+=`<path d="M204 74 Q236 68 272 72 L268 84 L206 90Z" fill="#23262b"/>`;
+    s+=P('M208 90 L294 70 L286 94 L220 104Z',c)+`<path d="M286 72 L294 70 L292 78Z" fill="#e0263f"/>`;
+    s+=`<path d="M70 100 L88 94 L90 101 L72 107Z" fill="#fff6c8"/>`;
+    s+=H('M84 92 Q100 74 124 68')+H('M212 92 L286 76')+H('M156 72 Q178 64 204 72');
+  }
+  return `<svg viewBox="0 0 320 200" role="img" aria-label="${esc(label||typeName(t)+'模型')}">${s}</svg>`;
+}
+const bikePic=b=>b.photo?`<img src="${esc(b.photo)}" alt="${esc(bikeName(b))}的照片" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:14px;display:block">`:bikeSVG(b.type,b.color,bikeName(b))+'<span style="font-size:12px">示意圖・上傳照片就會換成你的車</span>';
+function showroom(b){const [bg,fg]=plateStyle(b);
+  return bikePic(b)+`<b>${esc(bikeName(b))}</b><span>${typeName(b.type)}・${b.type==='ev'?'電動':b.cc+'cc'}・${b.year} 年</span>`+(b.plate?`<br><span class="plate" style="background:${bg};color:${fg}">${esc(b.plate)}</span>`:'')}
+
+const KEY='rider-app-v2';
+function fresh(){
+  return {odo:12480,bike:defaultBike(),fills:[
+    {d:'2026-11-08',o:11420,l:4.8,p:30.6,s:'m'},{d:'2026-11-15',o:11605,l:4.6,p:30.6,s:'inv',st:'台灣中油 大安站'},{d:'2026-11-21',o:11790,l:4.5,p:30.3,s:'inv',st:'台塑石油 信義站'},
+    {d:'2026-11-27',o:11998,l:5.1,p:30.3,s:'ph'},{d:'2026-12-02',o:12210,l:5.3,p:30.1,s:'inv',st:'台灣中油 大安站'},{d:'2026-12-07',o:12405,l:4.9,p:30.1,s:'m'}],
+    care:[{n:'機油',e:1000,l:11700},{n:'齒輪油',e:3000,l:9800},{n:'空氣濾清器',e:6000,l:7200},{n:'火星塞',e:8000,l:6000},{n:'傳動皮帶',e:15000,l:1500},{n:'煞車油',e:20000,l:4000}],
+    towns:{臺北:10,新北:14,基隆:4,桃園:6,竹市:2,竹縣:3,宜蘭:7,苗栗:2,臺中:9,彰化:3,南投:4,花蓮:5,臺東:2,雲林:0,嘉市:1,嘉縣:2,臺南:6,高雄:8,屏東:4,澎湖:0,金門:0,連江:0},
+    stamps:['新北','宜蘭','南投','花蓮'],sel:'南投',t1:'07:30',t2:'18:00',streak:6,brought:false,inv:0,pet:freshPet()};
+}
+function freshPet(){return {name:'小油',xp:560,mood:58,wear:['scarf'],fine:1,patDay:'',pats:0,
+  log:[{d:'12/07',t:'騎乘 12.4 km',x:248},{d:'12/05',t:'測速點超速（限速 50，時速 63）',x:-40},{d:'12/03',t:'景點蓋章：武嶺',x:50},{d:'12/03',t:'整趟無超速獎勵',x:30}]}}
+let st=null;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!Array.isArray(st.fills)){
+  st=fresh();
+  try{const old=JSON.parse(localStorage.getItem('rider-kit-v1'));if(old&&Array.isArray(old.fills)){st.fills=old.fills.map(f=>({...f,s:'m'}));if(old.care)st.care=old.care;if(old.odo)st.odo=old.odo}}catch(e){}
+}
+if(!st.pet)st.pet=freshPet();
+if(!st.bike||typeof st.bike!=='object')st.bike=defaultBike();
+if(st.tix==null){st.tix=4;st.pity=3;st.cards={'光陽|GP 125':2,'三陽|迪爵 125':1,'Gogoro|Viva Mix':1,'山葉|BWS 125':1,'Suzuki|GSX-8T':1}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+let tt=0;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
+
+/* ---------- tabs ---------- */
+const TABS=['ride','rain','map','fuel','care','pet'];
+let cur='ride',riding=false;
+function show(t){
+  if(!TABS.includes(t))t='ride';
+  if(riding&&t!=='ride'){toast('騎乘中已鎖定，停車後再操作');t='ride'}
+  cur=t;TABS.forEach(x=>$('#s-'+x).classList.toggle('on',x===t));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('#main').scrollTop=0;
+  if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+  if(t==='ride')drawSpd();if(t==='map')drawMap();
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+const d0=new Date();$('#clock').textContent=d0.getHours()+':'+String(d0.getMinutes()).padStart(2,'0');
+
+/* ---------- ride ---------- */
+const svg=$('#spd');let geo=null,spd=0,km=0,simT=0,maxS=0,run=null,ac=null,nodes=null,sound=false;
+function drawSpd(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const r=Math.min(W/2-16,H*0.6),cx=W/2,cy=H*0.62;
+  const pt=(v,rr)=>{const a=(-120+v/120*240)*Math.PI/180;return [cx+rr*Math.sin(a),cy-rr*Math.cos(a)]};
+  geo={cx,cy,r,pt};
+  let h=`<path d="${arc(0,120,r)}" fill="none" stroke="#2c3037" stroke-width="14" stroke-linecap="round"/><path id="va" fill="none" stroke="#c8f03c" stroke-width="14" stroke-linecap="round"/>`;
+  for(let v=0;v<=120;v+=20){const [x,y]=pt(v,r-28);h+=`<text x="${x}" y="${y}" fill="#a8aeb6" font-size="13" text-anchor="middle" dominant-baseline="central">${v}</text>`}
+  h+=`<text id="vt" x="${cx}" y="${cy-4}" fill="#fff" font-family="Saira Condensed" font-weight="700" font-size="${Math.round(r*0.62)}" text-anchor="middle" dominant-baseline="central">0</text>`;
+  h+=`<text x="${cx}" y="${cy+r*0.42}" fill="#a8aeb6" font-size="14" text-anchor="middle">km/h</text>`;
+  h+=`<text x="${cx}" y="${cy+r*0.42+20}" fill="#a8aeb6" font-size="12" text-anchor="middle" id="gps">GPS 待命</text>`;
+  svg.innerHTML=h;updSpd();
+}
+function arc(a,b,rr){const p=geo?geo.pt:null;if(!p)return'';const [x1,y1]=p(a,rr),[x2,y2]=p(b,rr);return `M${x1} ${y1}A${rr} ${rr} 0 ${(b-a)/120*240>180?1:0} 1 ${x2} ${y2}`}
+function updSpd(){if(!geo)return;const va=$('#va');if(!va)return;
+  va.setAttribute('d',spd>0.5?arc(0,Math.min(spd,120),geo.r):'');$('#vt').textContent=Math.round(spd);
+  $('#gps').textContent=run?'GPS ±3 m（模擬）':'GPS 待命'}
+const spdRO=new ResizeObserver(drawSpd);spdRO.observe($('#spdBox'));
+const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function renderCams(){$('#camList').innerHTML=CAMS.map(c=>`<li><span>${c.t}・限速 ${c.lim}</span><span class="nw">${km>c.at?'已通過':'約 '+(c.at-km).toFixed(1)+' km'}</span></li>`).join('')}
+function audio(on){
+  if(on){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+    const o1=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();
+    const ev=st.bike.type==='ev';o1.type=ev?'sine':'sawtooth';o2.type=ev?'triangle':'square';f.type='lowpass';f.Q.value=3;g.gain.value=0;g.gain.setTargetAtTime(.12,ac.currentTime,.1);
+    o1.connect(f);o2.connect(f);f.connect(g);g.connect(ac.destination);o1.start();o2.start();nodes={o1,o2,f,g}}catch(e){nodes=null}}
+  else if(nodes){const n=nodes;n.g.gain.setTargetAtTime(0,ac.currentTime,.1);setTimeout(()=>{try{n.o1.stop();n.o2.stop()}catch(e){}},600);nodes=null}
+}
+let braking=false;const brk=$('#brake');
+const bOn=e=>{if(!run)return;braking=true;brk.classList.add('pri');if(e.pointerId!=null)try{brk.setPointerCapture(e.pointerId)}catch(_){}},bOff=()=>{braking=false;brk.classList.remove('pri')};
+brk.addEventListener('pointerdown',bOn);brk.addEventListener('pointerup',bOff);brk.addEventListener('pointercancel',bOff);brk.addEventListener('lostpointercapture',bOff);
+brk.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();bOn(e)}});brk.addEventListener('keyup',bOff);
+brk.addEventListener('contextmenu',e=>e.preventDefault());
+$('#snd').addEventListener('click',()=>{sound=!sound;$('#snd').textContent='引擎聲：'+(sound?'開':'關');$('#snd').setAttribute('aria-pressed',sound);audio(sound)});
+function stopRide(done){
+  const viol=run?run.viol:0;
+  if(run){cancelAnimationFrame(run.raf);run=null}
+  riding=false;$('#tabs').classList.remove('lock');$('#go').textContent='開始模擬騎乘';
+  if(done&&km>0.05){st.odo=Math.round(st.odo+km);
+    let up=gainXP(Math.round(km*20),'騎乘 '+km.toFixed(1)+' km'),msg=`+${km.toFixed(1)} km 已加入里程。${st.pet.name} +${Math.round(km*20)} 經驗`;
+    if(!viol){up=gainXP(30,'整趟無超速獎勵')||up;mood(10);st.pet.fine=0;st.tix++;msg+='，無超速再 +30 與 1 張抽卡券'}else msg+=`，但超速 ${viol} 次`;
+    save();renderCare();renderFuel();renderPet();renderCards();toast(up?up:msg)}
+  spd=0;updSpd();$('#cam').classList.remove('on');$('#rideSub').textContent=idleText();
+}
+$('#go').addEventListener('click',()=>{
+  if(run){stopRide(true);return}
+  km=0;simT=0;maxS=0;spd=0;$('#go').textContent='停車結束';
+  run={t0:performance.now(),last:performance.now(),raf:0,viol:0,hit:new Set()};
+  const total=PROFILE.reduce((s,p)=>s+p[0],0);
+  const step=now=>{
+    if(!run)return;const dt=Math.min((now-run.last)/1000,.1);run.last=now;const el=(now-run.t0)/1000;
+    if(el>=total){stopRide(true);return}
+    let acc=0,tgt=0;for(const p of PROFILE){acc+=p[0];if(el<acc){tgt=p[1];break}}
+    if(braking)tgt=Math.round(tgt*0.68);
+    spd+=(tgt-spd)*Math.min(1,dt*(tgt>spd?1.1:1.8));if(spd<.3)spd=0;
+    km+=spd*dt*4/3600;simT+=dt*4;maxS=Math.max(maxS,spd);
+    updSpd();$('#sKm').textContent=km.toFixed(2);$('#sT').textContent=fmtT(simT);$('#sAvg').textContent=simT>1?Math.round(km/(simT/3600)):0;$('#sMax').textContent=Math.round(maxS);
+    const lock=spd>10;if(lock!==riding){riding=lock;$('#tabs').classList.toggle('lock',lock)}
+    $('#rideSub').textContent=lock?'騎乘模式：其他功能已鎖定，請專心騎車':'低速或停等中';
+    const c=CAMS.find(c=>c.at>km&&c.at-km<0.3);const box=$('#cam');
+    if(c){const m=Math.round((c.at-km)*1000);box.classList.add('on');$('#camLim').textContent=c.lim;$('#camT').textContent=`前方 ${m} m ${c.t}`;
+      const over=Math.round(spd)>c.lim;box.classList.toggle('over',over);
+      if(over&&!run.hit.has(c.at)&&c.at-km<0.1){run.hit.add(c.at);run.viol++;gainXP(-40,`測速點超速（限速 ${c.lim}，時速 ${Math.round(spd)}）`);mood(-20);st.pet.fine=1;save();renderPet();toast(`超速被拍！${st.pet.name}嚇到了：−40 經驗、心情 −20`)}$('#camS').textContent=over?`超速！目前 ${Math.round(spd)} km/h，請減速`:'目前時速在限速內'}
+    else box.classList.remove('on');
+    renderCams();
+    if(nodes&&ac&&st.bike.type==='ev'){const t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(220+spd*16,t,.05);nodes.o2.frequency.setTargetAtTime(110+spd*8,t,.05);nodes.f.frequency.setTargetAtTime(2400,t,.05)}
+    else if(nodes&&ac){const rpm=spd>0?1800+spd*95:1400,fq=rpm/60,t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(fq*2,t,.05);nodes.o2.frequency.setTargetAtTime(fq,t,.05);nodes.f.frequency.setTargetAtTime(300+rpm*.3,t,.05)}
+    run.raf=requestAnimationFrame(step)};
+  run.raf=requestAnimationFrame(step);
+});
+
+/* ---------- rain ---------- */
+const lvOf=p=>p<10?0:p<30?1:p<50?2:p<70?3:p<90?4:5;
+const SAY=['太陽公公上班了，雨衣在家休息，防曬記得擦。','應該不會下，不過雨衣放車廂又不佔位子。','天空在猶豫要不要下，帶著雨衣比較安心。','降雨機率過半，不帶雨衣就是在賭運氣。','雨衣、鞋套全上，今天是雨中騎士。','這雨量建議改搭捷運；硬要騎的話，蛙鞋都穿上吧。'];
+const hourOf=t=>Math.max(6,Math.min(21,parseInt((t||'7').split(':')[0],10)||7));
+let popOverride=null;
+function commutePop(){return Math.max(HOURS[hourOf(st.t1)-6],HOURS[hourOf(st.t2)-6])}
+function renderRain(){
+  const p=popOverride??commutePop(),lv=lvOf(p);
+  document.querySelectorAll('#sky [data-lv],#sky [data-mx]').forEach(g=>{const mn=+(g.dataset.lv??0),mx=+(g.dataset.mx??5);g.style.opacity=lv>=mn&&lv<=mx?1:0});
+  $('#drops').classList.toggle('go',lv>=3);
+  $('#sky').style.background=lv>=3?'color-mix(in srgb,#7d8a99 45%,var(--sky))':'';
+  $('#say').textContent=SAY[lv];$('#popV').textContent=p+'%';$('#popR').value=p;
+  const u='<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0Z" fill="F"/><path d="M12 12v7a2 2 0 0 0 4 0" fill="none" stroke="var(--mute)" stroke-width="2"/></svg>';
+  $('#umb').innerHTML=[1,2,3,4,5].map(i=>u.replace('F',i<=lv?'var(--red)':'var(--line)')).join('');
+  $('#umb').setAttribute('aria-label','雨衣指數 '+lv+' / 5');
+  const h1=hourOf(st.t1),h2=hourOf(st.t2);
+  $('#hours').innerHTML=HOURS.map((v,i)=>`<i class="${i+6===h1||i+6===h2?'c':''}" style="height:${Math.max(v,4)}%" title="${i+6}:00 ${v}%"></i>`).join('');
+  $('#hl').innerHTML=HOURS.map((v,i)=>`<span>${i%3===0?i+6:''}</span>`).join('');
+  $('#t1').value=st.t1;$('#t2').value=st.t2;
+  const pw=HOURS[h2-6]>=HOURS[h1-6]?[st.t2,HOURS[h2-6]]:[st.t1,HOURS[h1-6]];
+  const [hh,mm]=st.t1.split(':').map(Number);const pre=new Date(2000,0,1,hh,mm-30);
+  $('#pushT').textContent=`${pre.getHours()}:${String(pre.getMinutes()).padStart(2,'0')}・出門前提醒`;
+  $('#pushB').textContent=pw[1]>=50?`${pw[0]} 降雨機率 ${pw[1]}%，雨衣記得放車廂！`:`${pw[0]} 降雨機率 ${pw[1]}%，今天應該是好天氣。`;
+  $('#streak').innerHTML=`下雨天帶對雨衣：連續 <b class="num" style="font-size:22px">${st.streak}</b> 天`;
+  $('#brought').disabled=st.brought;$('#brought').textContent=st.brought?'今天已記錄':'今天有帶';
+}
+$('#popR').addEventListener('input',e=>{popOverride=+e.target.value;renderRain()});
+['t1','t2'].forEach(id=>$('#'+id).addEventListener('change',e=>{st[id]=e.target.value||st[id];popOverride=null;save();renderRain()}));
+$('#brought').addEventListener('click',()=>{st.streak++;st.brought=true;const up=gainXP(10,'下雨天有帶雨衣');save();renderRain();renderPet();toast(up||`連續 ${st.streak} 天帶對雨衣，${st.pet.name} +10 經驗`)});
+
+/* ---------- map ---------- */
+const tw=$('#tw');
+function drawMap(){
+  const W=tw.clientWidth,H=tw.clientHeight;if(!W||!H)return;
+  const cols=5.6,rows=8,R=Math.min(W/(cols*1.732+0.4),H/(rows*1.5+0.6)),w=R*1.732;
+  const ox=(W-cols*w)/2+w/2,oy=(H-(rows-1)*1.5*R)/2;
+  let h='';
+  const ix=(ISL.map(n=>COUNTIES.find(c=>c[0]===n)));
+  h+=`<path d="M${ox+0.95*w} ${oy-R} L${ox+0.95*w} ${oy+(rows-1)*1.5*R+R}" stroke="var(--line)" stroke-dasharray="4 5" stroke-width="2"/>`;
+  COUNTIES.forEach(c=>{const [n,,N,x,y]=c;const cx=ox+x*w,cy=oy+y*1.5*R;const got=st.towns[n]||0,pc=got/N;
+    const mix=got?Math.round(28+72*pc):0;const fill=got?`color-mix(in srgb,var(--red) ${mix}%,var(--panel))`:'var(--panel)';
+    const pts=[0,1,2,3,4,5].map(k=>{const a=Math.PI/180*(60*k-30);return (cx+(R-1)*Math.cos(a)).toFixed(1)+','+(cy+(R-1)*Math.sin(a)).toFixed(1)}).join(' ');
+    h+=`<g data-c="${n}" class="${st.sel===n?'sel':''}"><polygon points="${pts}" style="fill:${fill}"/><text x="${cx}" y="${cy}" style="fill:${mix>55?'#fff':'var(--ink)'}">${n}</text></g>`});
+  tw.innerHTML=h;
+}
+const mapRO=new ResizeObserver(drawMap);mapRO.observe($('.map'));
+tw.addEventListener('click',e=>{const g=e.target.closest('[data-c]');if(!g)return;st.sel=g.dataset.c;save();renderMap()});
+function renderMap(popStamp){
+  const total=COUNTIES.reduce((s,c)=>s+(st.towns[c[0]]||0),0),cn=COUNTIES.filter(c=>st.towns[c[0]]>0).length;
+  $('#mTown').textContent=total;$('#mSub').textContent=`/ 368 鄉鎮・${cn} / 22 縣市・${st.stamps.length} 枚景點章`;$('#mBar').style.width=(total/368*100).toFixed(1)+'%';
+  drawMap();
+  const c=COUNTIES.find(c=>c[0]===st.sel)||COUNTIES[0];const [n,full,N,,,lm]=c;const got=st.towns[n]||0,has=st.stamps.includes(n);
+  $('#cty').innerHTML=`<div class="row" style="flex-wrap:nowrap;align-items:center;gap:14px"><div style="flex:1"><h3>${full}</h3><div class="sub" style="margin:0 0 6px">已解鎖 <b>${got}</b> / ${N} 個鄉鎮區</div><div class="meter"><i style="width:${(got/N*100).toFixed(1)}%"></i></div></div><div class="stamp ${has?(popStamp?'pop':''):'no'}">${has?lm:'尚未蓋章'}</div></div>
+   <div class="row" style="margin-top:12px"><button id="addTown" ${got>=N?'disabled':''}>${got>=N?'全部解鎖了':'模擬騎進新鄉鎮'}</button><button id="addStamp" class="pri" ${has?'disabled':''}>${has?'已蓋 '+lm:'模擬抵達 '+lm}</button></div>`;
+  $('#badges').innerHTML=BADGES.map(([t,ic,list])=>{const ok=list.every(x=>st.towns[x]>0);return `<div class="badge ${ok?'got':''}"><i>${ic}</i>${t}</div>`}).join('');
+}
+$('#cty').addEventListener('click',e=>{const n=st.sel,c=COUNTIES.find(c=>c[0]===n);if(!c)return;
+  const before=BADGES.filter(b=>b[2].every(x=>st.towns[x]>0)).length;
+  if(e.target.id==='addTown'){st.towns[n]=Math.min(c[2],(st.towns[n]||0)+1);save();renderMap();toast(`解鎖 ${c[1]} 第 ${st.towns[n]} 個鄉鎮`)}
+  if(e.target.id==='addStamp'){if(!st.stamps.includes(n))st.stamps.push(n);if(!st.towns[n])st.towns[n]=1;const up=gainXP(50,'景點蓋章：'+c[5]);st.tix++;save();renderMap(true);renderPet();renderCards();toast(up||`蓋章成功：${c[5]}，${st.pet.name} +50 經驗、抽卡券 +1`)}
+  const after=BADGES.filter(b=>b[2].every(x=>st.towns[x]>0));if(after.length>before)toast('獲得新徽章：'+after[after.length-1][0])});
+
+/* ---------- fuel ---------- */
+function fuelStats(){const f=[...st.fills].sort((a,b)=>a.o-b.o||a.d.localeCompare(b.d));const legs=new Map();let km=0,L=0,c=0;
+  for(let i=1;i<f.length;i++){const d=f[i].o-f[i-1].o;if(d>0){legs.set(f[i],d/f[i].l);km+=d;L+=f[i].l;c+=f[i].l*f[i].p}}
+  const m=today().slice(0,7);return {f,legs,avg:L?km/L:0,perKm:km?c/km:0,month:st.fills.filter(x=>x.d.startsWith(m)).reduce((s,x)=>s+x.l*x.p,0)}}
+function renderFuel(){
+  const s=fuelStats();$('#evNote').hidden=st.bike.type!=='ev';
+  $('#kpi').innerHTML=`<div><b>${s.avg?s.avg.toFixed(1):'–'}</b><span>平均 km/L</span></div><div><b>${s.perKm?s.perKm.toFixed(2):'–'}</b><span>每公里 元</span></div><div><b>${fmt(s.month)}</b><span>本月油錢 元</span></div>`;
+  const SRC={inv:['電子發票','inv'],ph:['拍照辨識','ph'],m:['手動','']};
+  $('#fl').innerHTML=[...s.f].reverse().map(x=>{const e=s.legs.get(x),sr=SRC[x.s]||SRC.m,idx=st.fills.indexOf(x);
+    return `<li><div><b class="nw">${esc(x.d.slice(5).replace('-','/'))}</b><span class="src ${sr[1]}">${sr[0]}</span><br><small>${x.st?esc(x.st)+'・':''}${fmt(x.o)} km・${(+x.l).toFixed(2)} L・${fmt(x.l*x.p)} 元</small></div><b class="num nw" style="font-size:22px;color:${e&&e>=s.avg?'var(--go)':'var(--ink)'}">${e?e.toFixed(1):'–'}</b><button class="x" data-del="${idx}" aria-label="刪除">刪除</button></li>`}).join('')||'<li class="sub">還沒有紀錄，同步發票或新增一筆。</li>';
+  $('#fD').value=today();const last=s.f[s.f.length-1];if(!$('#fP').value)$('#fP').value=last?last.p:30;$('#fO').placeholder='目前 '+st.odo;
+}
+$('#ff').addEventListener('submit',e=>{e.preventDefault();const o=+$('#fO').value,l=+$('#fL').value,p=+$('#fP').value;if(!(o>0&&l>0&&p>=0))return;
+  st.fills.push({d:$('#fD').value||today(),o,l,p,s:$('#ff').dataset.src||'m'});delete $('#ff').dataset.src;st.odo=Math.max(st.odo,o);$('#fO').value='';$('#fL').value='';save();renderFuel();renderCare();toast('已記一筆')});
+$('#fl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;st.fills.splice(+b.dataset.del,1);save();renderFuel()});
+$('#sync').addEventListener('click',()=>{const lastO=Math.max(0,...st.fills.map(f=>f.o));
+  if(st.odo<=lastO+20){toast('目前沒有新的加油發票（先去騎一段再試）');return}
+  const [n,l,p]=INVOICES[st.inv%INVOICES.length];st.inv++;
+  st.fills.push({d:today(),o:st.odo,l,p,s:'inv',st:n});save();renderFuel();toast(`從載具找到 1 張加油發票：${n} ${fmt(l*p)} 元`)});
+
+/* ---------- AI (sample capability) ---------- */
+let ai=null,aiImg=false;
+(async()=>{try{ai=await window.claude?.use?.('sample')}catch(e){ai=null}
+  if(ai){try{const lim=await ai.limits?.();aiImg=!!(lim&&lim.images)}catch(e){aiImg=false}}
+  aiState()})();
+function aiState(){
+  $('#aiNote').textContent=ai?'':'這個畫面在 claude.ai 開啟時才能真的回答；下面是示範對話。';
+  $('#send').disabled=!ai;$('#picBtn').style.display=ai&&aiImg?'':'none';
+  $('#ocrMsg').textContent=ai&&aiImg?'':'拍收據辨識需在 claude.ai 開啟並允許 AI 使用。';
+  $('#ocrBtn').style.opacity=ai&&aiImg?1:.5;
+}
+$('#ocr').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+  if(!ai||!aiImg){toast('目前無法使用 AI 辨識');return}
+  $('#ocrMsg').textContent='辨識中…';
+  const prompt='這是一張台灣加油收據或加油機螢幕的照片。只回傳 JSON：{"liters":數字或null,"pricePerLiter":數字或null,"total":數字或null,"date":"YYYY-MM-DD"或null,"station":字串或null}。看不清楚的欄位填 null。';
+  try{let v;
+    if(typeof ai.json==='function')v=await ai.json(prompt,{images:[file],modelTier:'quick'});
+    else{const r=await ai(prompt,{images:[file],modelTier:'quick'});const m=(r.text||'').match(/\{[\s\S]*\}/);v=m?JSON.parse(m[0]):null}
+    if(!v||(!v.liters&&!v.total)){$('#ocrMsg').textContent='看不清楚收據，請再拍一次或手動輸入。';return}
+    const L=+v.liters||(v.total&&v.pricePerLiter?v.total/v.pricePerLiter:0),P=+v.pricePerLiter||(v.total&&L?v.total/L:0);
+    if(L)$('#fL').value=L.toFixed(2);if(P)$('#fP').value=P.toFixed(1);if(v.date&&/^\d{4}-\d{2}-\d{2}$/.test(v.date))$('#fD').value=v.date;
+    $('#fO').value=st.odo;$('#ff').dataset.src='ph';
+    $('#ocrMsg').textContent='已填入下方表單'+(v.station?'（'+String(v.station).slice(0,30)+'）':'')+'，確認里程後按「記一筆」。';
+  }catch(err){$('#ocrMsg').textContent=err&&err.code==='rate_limited'?'使用太頻繁，稍等一下再試。':'辨識失敗，請手動輸入。'}});
+
+let chat=[],pending=null,busy=false;
+const CHIPS=['黃色引擎燈亮了','起步有喀喀聲','煞車有尖銳聲','早上發不動','怠速會抖'];
+$('#chips').innerHTML=CHIPS.map(c=>`<button data-q="${c}">${c}</button>`).join('');
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){$('#q').value=b.dataset.q;$('#q').focus()}});
+function fillMsg(el,t){el.textContent='';t.split('\n').forEach(line=>{const m=line.match(/^【(.+)】\s*$/);if(m){const b=document.createElement('b');b.textContent=m[1];el.appendChild(b)}else{el.appendChild(document.createTextNode(line+'\n'))}})}
+function renderChat(){
+  const box=$('#chat');box.textContent='';
+  const list=chat.length?chat:DEMO;
+  if(!chat.length){const d=document.createElement('div');d.className='demo';d.textContent='示範對話';box.appendChild(d)}
+  list.forEach(m=>{const el=document.createElement('div');el.className='msg '+(m.r==='user'?'u':'a');
+    if(m.img){const i=document.createElement('img');i.src=m.img;i.alt='附上的照片';el.appendChild(i)}
+    if(m.r==='user'){el.appendChild(document.createTextNode(m.t))}else fillMsg(el,m.t);box.appendChild(el);m.el=el});
+}
+function profileText(){const b=st.bike;return `車型：${bikeName(b)}（${typeName(b.type)}，${b.type==='ev'?'電動':b.cc+'cc'}，${b.year} 年出廠）；`+`目前里程 ${st.odo} km；保養狀況：`+st.care.map(c=>{const left=c.l+c.e-st.odo;return `${c.n}${left<0?'已逾期'+(-left)+'km':'剩'+left+'km'}`}).join('、')}
+const SYS='你是台灣的機車維修顧問，對象是一般騎士。用繁體中文、口語但精確。固定用三段回答，每段標題獨立一行：\n【可能原因】由常見到少見條列 2-4 點\n【現在能不能騎】一句話：可以正常騎／小心騎到車行／請立刻停騎\n【接下來怎麼做】條列自己可以檢查的事、要請車行做什麼、約略費用（新台幣，寫「約」）\n凡涉及煞車、輪胎、漏油、冒煙、焦味、轉向異常，一律建議停騎並送修。資訊不足時，最後補一句需要騎士提供什麼。全部 250 字內，不要使用 Markdown 符號。\n騎士資料：';
+$('#pic').addEventListener('change',e=>{pending=e.target.files[0]||null;e.target.value='';$('#picName').textContent=pending?'已附照片：'+pending.name.slice(0,40):''});
+async function send(){
+  const q=$('#q').value.trim();if(!q&&!pending||busy||!ai)return;
+  const um={r:'user',t:q||'（請看照片）'};if(pending)um.img=URL.createObjectURL(pending);
+  chat.push(um);const am={r:'assistant',t:'思考中…'};chat.push(am);renderChat();$('#q').value='';busy=true;$('#send').disabled=true;
+  const img=pending;pending=null;$('#picName').textContent='';
+  const msgs=chat.slice(0,-1).map((m,i)=>({role:m.r,content:i===0?SYS+profileText()+'\n\n騎士問題：'+m.t:m.t}));
+  $('#main').scrollTop=1e6;
+  try{const r=await ai(msgs,{cache:false,images:img?[img]:undefined,onText:({text})=>{am.t=text;if(am.el)fillMsg(am.el,text)}});am.t=r.text||am.t;fillMsg(am.el,am.t)}
+  catch(err){am.t=err&&err.code==='rate_limited'?'問得有點快，稍等一下再試。':err&&err.code==='not_granted'?'AI 未獲允許使用。':'暫時無法回答，請稍後再試。';if(err&&err.code==='not_granted'){ai=null;aiState()}fillMsg(am.el,am.t)}
+  busy=false;$('#send').disabled=!ai;$('#main').scrollTop=1e6;
+}
+$('#send').addEventListener('click',send);
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+
+/* ---------- care ---------- */
+function renderCare(){
+  $('#odo').value=st.odo;const B=st.bike,ps=plateStyle(B);
+  $('#gShow').innerHTML=bikePic(B).replace('<span style="font-size:12px">示意圖・上傳照片就會換成你的車</span>','<span>示意圖</span>')+(B.plate?`<span class="plate" style="background:${ps[0]};color:${ps[1]};font-size:16px">${esc(B.plate)}</span>`:'');
+  $('#gName').textContent=bikeName(B);$('#gMeta').textContent=`${typeName(B.type)}・${B.type==='ev'?'電動':B.cc+'cc'}・${B.year} 年`;
+  $('#care').innerHTML=st.care.map((c,i)=>{const left=c.l+c.e-st.odo,used=Math.min(Math.max((st.odo-c.l)/c.e,0),1);
+    const col=left<0?'var(--red)':left<c.e*.15?'var(--warn)':'var(--go)';
+    return `<div class="ci"><div><b>${esc(c.n)}</b> <span class="sub" style="font-size:12px">每 ${fmt(c.e)} km</span><br><span style="color:${col};font-weight:700;font-size:14px">${left<0?'逾期 '+fmt(-left)+' km':'剩 '+fmt(left)+' km'}</span></div><div class="row" style="flex:none">${left<c.e*.15?`<button class="x" data-ask="${i}">問 AI</button>`:''}<button class="x" data-done="${i}">已保養</button></div><div class="meter"><i style="width:${(used*100).toFixed(1)}%;background:${col}"></i></div></div>`}).join('');
+}
+$('#odo').addEventListener('change',e=>{const v=+e.target.value;if(v>=0){st.odo=v;save();renderCare();renderFuel()}});
+$('#gEdit').addEventListener('click',()=>openOb(2));
+$('#care').addEventListener('click',e=>{const d=e.target.closest('[data-done]'),a=e.target.closest('[data-ask]');
+  if(d){const c=st.care[+d.dataset.done];c.l=st.odo;save();renderCare();toast(c.n+' 已記錄保養，下次 '+fmt(st.odo+c.e)+' km')}
+  if(a){const c=st.care[+a.dataset.ask];seg('A');$('#q').value=`${c.n}快到或已超過保養里程，我可以自己換嗎？要注意什麼？`;$('#q').focus()}});
+function seg(w){$('#segM').classList.toggle('on',w==='M');$('#segA').classList.toggle('on',w==='A');$('#paneM').hidden=w!=='M';$('#paneA').hidden=w!=='A'}
+$('#segM').addEventListener('click',()=>seg('M'));$('#segA').addEventListener('click',()=>seg('A'));
+
+/* ---------- pet ---------- */
+const REWARDS=[[2,'scarf','騎士圍巾'],[3,'shades','飛行墨鏡'],[4,'cape','紅色披風'],[5,'bolt','閃電貼紙'],[6,'crown','小皇冠'],[8,'helmet','金色安全帽']];
+const cum=L=>50*(L-1)*L;
+function lvl(xp){let L=1;while(cum(L+1)<=xp)L++;return L}
+const stage=L=>L<3?['幼年',.78]:L<5?['少年',.9]:L<8?['成年',1]:['傳說',1.08];
+const mmdd=()=>{const d=new Date();return (d.getMonth()+1)+'/'+d.getDate()};
+function mood(d){st.pet.mood=Math.max(0,Math.min(100,st.pet.mood+d))}
+function gainXP(x,label){
+  const p=st.pet,L0=lvl(p.xp);p.xp=x<0?Math.max(cum(L0),p.xp+x):p.xp+x;
+  p.log.unshift({d:mmdd(),t:label,x});p.log=p.log.slice(0,12);
+  const L1=lvl(p.xp);if(L1<=L0)return '';
+  const got=REWARDS.filter(r=>r[0]>L0&&r[0]<=L1);got.forEach(r=>{if(!p.wear.includes(r[1]))p.wear.push(r[1])});
+  st.tix+=3*(L1-L0);
+  return `${p.name} 升到 Lv.${L1}！`+(got.length?'獲得'+got.map(r=>r[2]).join('、')+'與':'獲得')+` ${3*(L1-L0)} 張抽卡券`;
+}
+function renderPet(){
+  const p=st.pet,L=lvl(p.xp),[sn,sc]=stage(L),a=cum(L),b=cum(L+1);
+  $('#lvTag').innerHTML=`Lv.${L}<span>${sn}</span>`;
+  $('#petBody').setAttribute('transform',`translate(120 186) scale(${sc}) translate(-120 -186)`);
+  const unlocked=REWARDS.filter(r=>r[0]<=L).map(r=>r[1]);
+  document.querySelectorAll('#petSvg [data-acc]').forEach(g=>{const k=g.dataset.acc;g.style.opacity=unlocked.includes(k)&&p.wear.includes(k)?1:0});
+  const face=p.mood>=60?'happy':p.mood>=30?'ok':'sad';
+  document.querySelectorAll('#petSvg [data-face]').forEach(g=>g.style.opacity=g.dataset.face===face?1:0);
+  $('#ticket').style.opacity=p.fine?1:0;
+  $('#xpBar').style.width=((p.xp-a)/(b-a)*100).toFixed(1)+'%';$('#xpTxt').textContent=`${fmt(p.xp)} / ${fmt(b)}`;
+  $('#moodBar').style.width=p.mood+'%';$('#moodBar').style.background=p.mood>=60?'var(--go)':p.mood>=30?'var(--warn)':'var(--red)';$('#moodTxt').textContent=p.mood+' / 100';
+  const next=REWARDS.find(r=>r[0]>L);
+  $('#petHint').textContent=(p.fine?'身上還貼著罰單，騎一趟不超速就能撕掉。':'')+`再騎約 ${Math.ceil((b-p.xp)/20)} 公里升到 Lv.${L+1}`+(next?`，Lv.${next[0]} 可得「${next[2]}」。`:'。');
+  if(document.activeElement!==$('#petName'))$('#petName').value=p.name;
+  const left=p.patDay===today()?3-p.pats:3;$('#petPat').textContent=`摸摸（今天剩 ${left} 次）`;$('#petPat').disabled=left<=0;
+  $('#rw').innerHTML=REWARDS.map(([lv,k,n])=>{const ok=lv<=L,on=p.wear.includes(k);
+    return `<li class="${ok?'':'lock'}"><span class="lv">Lv.${lv}</span><span>${n}</span>${ok?`<button class="x" data-wear="${k}" aria-pressed="${on}">${on?'卸下':'戴上'}</button>`:`<span class="nw" style="font-size:13px">差 ${fmt(cum(lv)-p.xp)} 經驗</span>`}</li>`}).join('');
+  $('#petLog').innerHTML=p.log.map(l=>`<li><span>${esc(l.d)}・${esc(l.t)}</span><span class="nw ${l.x>=0?'plus':'minus'}">${l.x>=0?'+':''}${l.x}</span></li>`).join('');
+}
+$('#rw').addEventListener('click',e=>{const b=e.target.closest('[data-wear]');if(!b)return;const k=b.dataset.wear,w=st.pet.wear;
+  st.pet.wear=w.includes(k)?w.filter(x=>x!==k):w.concat(k);save();renderPet()});
+$('#petName').addEventListener('change',e=>{st.pet.name=e.target.value.trim().slice(0,8)||'小油';save();renderPet()});
+function pat(){const p=st.pet;if(p.patDay!==today()){p.patDay=today();p.pats=0}
+  if(p.pats>=3){toast(p.name+' 今天被摸夠了，去騎車吧！');return}
+  p.pats++;mood(3);save();renderPet();
+  const h=$('#heart'),r=$('#petBox').getBoundingClientRect();h.style.left=(r.width/2-10+Math.random()*40-20)+'px';h.style.top=(r.height*0.3)+'px';
+  h.classList.remove('go');void h.offsetWidth;h.classList.add('go')}
+$('#petPat').addEventListener('click',pat);$('#petSvg').addEventListener('click',pat);
+
+/* ---------- onboarding ---------- */
+let ob=null;
+const idleText=()=>`嗨 ${st.user?st.user.nick:'騎士'}，今天騎 ${bikeName(st.bike)}；按下開始模擬一段路線`;
+function openOb(step){ob={step,nick:st.user?st.user.nick:'',b:{...st.bike},odo:st.odo};$('#ob').classList.add('on');$('#ob').scrollTop=0;obRender()}
+function closeOb(){$('#ob').classList.remove('on');ob=null}
+function obShow(){const b=ob.b;$('#obShow').innerHTML=showroom(b);$('#plateRule').textContent='車牌顏色依規定自動判斷：'+plateStyle(b)[2];
+  $('#obColorBox').hidden=!!b.photo;$('#obNoPhoto').hidden=!b.photo}
+function obRender(){
+  const b=ob.b,other=b.brand==='其他';
+  [1,2,3].forEach(i=>$('#ob'+i).classList.toggle('on',ob.step===i));
+  document.querySelectorAll('.steps i').forEach((x,i)=>x.classList.toggle('on',i<ob.step));
+  $('#obNick').value=ob.nick;
+  $('#obBrand').innerHTML=BRANDS.concat('其他').map(x=>`<option ${x===b.brand?'selected':''}>${esc(x)}</option>`).join('');
+  $('#obModel').innerHTML=other?'<option>自行輸入</option>':MODELS.filter(m=>m[0]===b.brand).map(m=>`<option ${m[1]===b.model?'selected':''}>${esc(m[1])}</option>`).join('');
+  $('#obModel').disabled=other;$('#obOtherBox').hidden=!other;if(other)$('#obOther').value=b.model||'';
+  $('#obTypes').innerHTML=TYPES.map(([k,n])=>`<button type="button" data-ty="${k}" aria-pressed="${b.type===k}">${bikeSVG(k,'#8a9099',n)}${n}</button>`).join('');
+  $('#obCcBox').hidden=b.type==='ev';$('#obCc').value=b.cc||'';$('#obCc').disabled=!other;
+  $('#obYear').innerHTML=Array.from({length:22},(_,i)=>2026-i).map(y=>`<option ${y===+b.year?'selected':''}>${y}</option>`).join('');
+  $('#obOdo').value=ob.odo;
+  $('#obPrice').textContent=!other&&b.price?`新車建議售價約 NT$${fmt(b.price)}（以官網為準），對應機車卡等級 ${tierOf(b.price)[0]}`:'';
+  $('#obColors').innerHTML=COLORS.map(([c,n])=>`<button type="button" data-col="${c}" aria-label="${n}" aria-pressed="${b.color===c}" style="background:${c}"></button>`).join('');
+  $('#obPlate').value=b.plate||'';$('#obErr1').textContent='';$('#obErr2').textContent='';
+  obShow();
+}
+const setModel=m=>Object.assign(ob.b,{brand:m[0],model:m[1],type:m[2],cc:m[3],price:m[4]});
+$('#obN1').addEventListener('click',()=>{const n=$('#obNick').value.trim();if(!n){$('#obErr1').textContent='請輸入暱稱';return}ob.nick=n.slice(0,12);ob.step=2;obRender()});
+$('#obSkip').addEventListener('click',()=>{st.user={nick:'騎士'};save();closeOb();$('#rideSub').textContent=idleText();renderCards()});
+$('#obBrand').addEventListener('change',e=>{const v=e.target.value;if(v==='其他'){Object.assign(ob.b,{brand:'其他',model:'',price:0})}else setModel(MODELS.find(m=>m[0]===v));obRender()});
+$('#obModel').addEventListener('change',e=>{const m=MODELS.find(m=>m[0]===ob.b.brand&&m[1]===e.target.value);if(m)setModel(m);obRender()});
+$('#obOther').addEventListener('input',e=>{ob.b.model=e.target.value.trim().slice(0,24)});
+$('#obTypes').addEventListener('click',e=>{const t=e.target.closest('[data-ty]');if(!t)return;ob.b.type=t.dataset.ty;if(ob.b.type==='ev')ob.b.cc=0;obRender()});
+$('#obCc').addEventListener('input',e=>{ob.b.cc=+e.target.value||0});
+$('#obYear').addEventListener('change',e=>{ob.b.year=+e.target.value});
+$('#obOdo').addEventListener('input',e=>{ob.odo=Math.max(0,+e.target.value||0)});
+$('#obN2').addEventListener('click',()=>{const b=ob.b;
+  if(b.brand==='其他'&&!b.model){$('#obErr2').textContent='請輸入品牌與車款名稱';return}
+  if(b.type!=='ev'&&!(b.cc>=49)){$('#obErr2').textContent='請輸入排氣量';return}
+  ob.step=3;obRender()});
+$('#obB2').addEventListener('click',()=>{ob.step=1;obRender()});
+$('#obB3').addEventListener('click',()=>{ob.step=2;obRender()});
+$('#obColors').addEventListener('click',e=>{const c=e.target.closest('[data-col]');if(!c)return;ob.b.color=c.dataset.col;obRender()});
+$('#obPlate').addEventListener('input',e=>{const v=e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,8);e.target.value=v;ob.b.plate=v;obShow()});
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,720/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.8))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+$('#obPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{ob.b.photo=await shrink(f);obShow()}catch(err){toast('這張照片讀不到，換一張試試')}});
+$('#obNoPhoto').addEventListener('click',()=>{ob.b.photo='';obShow()});
+$('#obDone').addEventListener('click',()=>{
+  const first=!st.user,b=ob.b,changed=st.bike.type!==b.type;
+  st.bike=b;st.odo=ob.odo;st.user={nick:ob.nick||'騎士'};
+  if(changed||first)st.care=CARE_T[b.type].map(([n,e])=>({n,e,l:st.odo}));
+  if(first)st.tix+=3;
+  try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){if(b.photo&&err&&err.name==='QuotaExceededError'){st.bike.photo='';save();toast('手機空間不足，照片沒存到，先用示意圖')}}
+  closeOb();renderCare();renderFuel();renderCards();$('#rideSub').textContent=idleText();
+  if(first)toast(`歡迎 ${st.user.nick}！${bikeName(b)} 已停進車庫，送你 3 張抽卡券`);else toast('車輛資料已更新');
+});
+document.querySelectorAll('[data-ob]').forEach(x=>x.addEventListener('click',()=>{if(riding){toast('騎乘中已鎖定，停車後再操作');return}openOb(1)}));
+
+/* ---------- cards ---------- */
+const cardKey=m=>m[0]+'|'+m[1];
+function cardHTML(m,opt={}){const t=tierOf(m[4]),n=(st.cards||{})[cardKey(m)]||0,own=opt.force||n>0,i=MODELS.indexOf(m);
+  return `<div class="mc ${t[0]} ${own?'':'no'} ${opt.flip?'flip':''}" style="--tc:${t[3]}"><div class="tr"><b>${t[0]}</b><span>${t[1]}</span></div>${bikeSVG(m[2],COLORS[i%COLORS.length][0],own?m[1]:'未收集的車卡')}
+  <span class="nm">${own?esc(m[1]):'？？？'}${opt.isNew?' <span class="new">NEW</span>':''}</span><span>${own?esc(m[0])+'・'+(m[2]==='ev'?'電動':m[3]+'cc'):'未收集'}</span><span class="pr">${own?'約 NT$'+money(m[4]):'&nbsp;'}</span>${!opt.force&&n>1?`<span class="dup">×${n}</span>`:''}</div>`}
+function mineCard(){const b=st.bike,t=b.price?tierOf(b.price):['專屬','我的車','#b8132b'];
+  return `<div class="mc mine" style="--tc:${t[3]||'#b8132b'}">${b.photo?`<img src="${esc(b.photo)}" alt="我的車">`:bikeSVG(b.type,b.color,bikeName(b))}<div><div class="tr" style="padding:0"><b>${esc(t[0])}</b><span>我的車</span></div><span class="nm">${esc(bikeName(b))}</span><span>${esc(st.user?st.user.nick:'騎士')} 的專屬卡・${b.type==='ev'?'電動':b.cc+'cc'}</span><span class="pr">${b.price?'約 NT$'+money(b.price):''}</span>${b.photo?'':'<span style="font-size:11px;color:var(--mute)">上傳照片就會換成你的車</span>'}</div></div>`}
+function renderCards(){
+  if(!st.cards)return;
+  $('#tix').textContent=st.tix;$('#draw1').disabled=st.tix<1;$('#draw10').disabled=st.tix<10;
+  $('#pity').textContent=`再抽 ${10-st.pity} 次內必得 SR 以上`;
+  const got=MODELS.filter(m=>st.cards[cardKey(m)]>0).length;$('#dexT').textContent=`圖鑑 ${got} / ${MODELS.length}`;
+  const order=[...MODELS].sort((a,b)=>a[4]-b[4]);
+  $('#cgrid').innerHTML=mineCard()+order.map(m=>cardHTML(m)).join('');
+  $('#rates').innerHTML=TIERS.map((t,i)=>{const hi=TIERS[i+1];return `<b style="color:${t[3]}">${t[0]}</b><span>${t[1]}・新車價 ${hi?(t[2]?money(t[2])+'～'+money(hi[2]):money(hi[2])+'以下'):money(t[2])+'以上'}</span><span class="nw">${t[4]}%</span>`}).join('');
+}
+function rollOne(){
+  st.pity++;let r=Math.random()*100,t='N';
+  if(r>=97)t='SSR';else if(r>=85)t='SR';else if(r>=55)t='R';
+  if(st.pity>=10&&(t==='N'||t==='R'))t=Math.random()<.8?'SR':'SSR';
+  if(t==='SR'||t==='SSR')st.pity=0;
+  const pool=MODELS.filter(m=>tierOf(m[4])[0]===t);return pool[Math.floor(Math.random()*pool.length)];
+}
+function draw(n){
+  if(st.tix<n){toast('抽卡券不夠，去騎一趟吧');return}
+  st.tix-=n;const res=[];for(let i=0;i<n;i++){const m=rollOne(),k=cardKey(m),isNew=!st.cards[k];st.cards[k]=(st.cards[k]||0)+1;res.push([m,isNew])}
+  save();renderCards();
+  $('#reveal').innerHTML=`<div class="${n>1?'ten':'one'}">`+res.map(([m,isNew])=>cardHTML(m,{force:true,flip:true,isNew})).join('')+'</div>';
+  const best=res.map(x=>x[0]).sort((a,b)=>b[4]-a[4])[0],bt=tierOf(best[4]);
+  toast(bt[0]==='SSR'?`傳說降臨！抽到 ${best[0]} ${best[1]}`:n>1?`十連抽最佳：${bt[0]} ${best[1]}`:`抽到 ${bt[0]} ${best[1]}`);
+}
+$('#draw1').addEventListener('click',()=>draw(1));$('#draw10').addEventListener('click',()=>draw(10));
+function pseg(w){$('#segP').classList.toggle('on',w==='P');$('#segC').classList.toggle('on',w==='C');$('#paneP').hidden=w!=='P';$('#paneC').hidden=w!=='C'}
+$('#segP').addEventListener('click',()=>pseg('P'));$('#segC').addEventListener('click',()=>{pseg('C');renderCards()});
+
+/* ---------- boot ---------- */
+renderCams();renderRain();renderMap();renderFuel();renderCare();renderChat();aiState();renderPet();renderCards();
+$('#rideSub').textContent=idleText();
+if(!st.user)openOb(1);
+show(location.hash.slice(1)||'ride');
+}
+</script>
+</body>
+</html>
