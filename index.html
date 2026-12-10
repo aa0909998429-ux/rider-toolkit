@@ -84,6 +84,22 @@ label.f{font-size:13px;color:var(--mute)}
 .cam b{display:block;font-size:17px}
 .camlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
 .camlist li{display:flex;justify-content:space-between;gap:8px}
+/* lean angle */
+.leanc{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin-top:12px}
+.leanc svg{width:110px;height:84px;display:block;background:var(--dash);border-radius:12px}
+#leanG{transform-origin:80px 113px;transform-box:view-box}
+@media(prefers-reduced-motion:no-preference){#leanG{transition:transform .15s linear}}
+.lnum b{display:block;font:700 40px/1 "Saira Condensed",sans-serif;white-space:nowrap}
+.lnum span{font-size:13px;color:var(--mute)}
+.lmax{display:grid;gap:2px;text-align:right}
+.lmax span{font-size:12px;color:var(--mute);margin-right:6px}
+.lmax b{font:700 22px "Saira Condensed",sans-serif;white-space:nowrap}
+.leanc .foot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lh{list-style:none;margin:0;padding:0;font-size:14px}
+.lh li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.lh li span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lbest{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px}
+.lbest b{font:700 22px "Saira Condensed",sans-serif;color:var(--red);margin-left:4px}
 /* rain */
 .sky{border-radius:24px;background:var(--sky);position:relative;overflow:hidden;transition:background .4s}
 .sky svg{display:block;width:100%;height:auto}
@@ -270,6 +286,24 @@ label.f{font-size:13px;color:var(--mute)}
             <div><b id="sMax">0</b><span>最高 km/h</span></div>
           </div>
         </div>
+        <div class="leanc" id="leanBox">
+          <svg viewBox="0 0 160 120" aria-label="傾角示意">
+            <line x1="10" y1="113" x2="150" y2="113" stroke="#3a3f48" stroke-width="3"/>
+            <g id="leanG">
+              <rect x="70" y="76" width="20" height="38" rx="9" fill="#0d0e10"/>
+              <path d="M58 78 Q80 66 102 78 L98 88 L62 88Z" fill="#b8132b"/>
+              <rect x="74" y="80" width="12" height="5" rx="2" fill="#ff5a6e"/>
+              <path d="M64 70 Q80 60 96 70 L94 78 L66 78Z" fill="#23262b"/>
+              <line x1="54" y1="62" x2="106" y2="62" stroke="#6b7178" stroke-width="4" stroke-linecap="round"/>
+              <path d="M68 70 L70 44 Q80 38 90 44 L92 70Z" fill="#c8f03c"/>
+              <circle cx="80" cy="32" r="13" fill="#eef0f2"/>
+              <rect x="70" y="28" width="20" height="7" rx="3" fill="#15171b"/>
+            </g>
+          </svg>
+          <div class="lnum"><b class="num" id="leanV">0°</b><span id="leanD">直立</span></div>
+          <div class="lmax"><div><span>左最大</span><b id="lmaxL">0°</b></div><div><span>右最大</span><b id="lmaxR">0°</b></div></div>
+          <div class="foot"><span class="sub" id="leanNote" style="margin:0;font-size:13px">出發前讓車身打直，按「歸零」校正</span><button class="x" id="leanZero">歸零</button></div>
+        </div>
         <div class="cam" id="cam" role="status"><span class="lim" id="camLim">50</span><div><b id="camT">前方 300 m 測速照相</b><span id="camS">目前時速在限速內</span></div></div>
         <div class="seg" id="modeSeg" style="margin-top:12px"><button data-m="gps">真實 GPS</button><button data-m="sim">模擬路線</button></div>
         <div class="row" style="margin-top:8px">
@@ -289,6 +323,12 @@ label.f{font-size:13px;color:var(--mute)}
           <div class="row" style="flex-wrap:nowrap"><label for="lim" style="flex:0 0 auto">超過</label><input type="number" id="lim" min="20" max="130" step="5" style="max-width:5.5em"><span style="flex:1 1 auto">km/h 持續 5 秒算一次超速</span></div>
           <p class="sub" style="margin:8px 0 0">把手機固定在車架上再出發，騎乘中其他分頁會鎖住。iPhone 鎖定螢幕後網頁 App 會停止定位，App 會盡量讓螢幕保持開啟。</p>
           <p class="sub" id="gpsNote" style="margin:6px 0 0"></p>
+        </div>
+        <div class="card">
+          <h3>傾角紀錄</h3>
+          <div id="leanBest" class="row" style="margin-bottom:6px"></div>
+          <ul class="lh" id="leanHist"></ul>
+          <p class="sub" style="margin:8px 0 0;font-size:13px">手機需直立固定在車把上、螢幕朝向你。傾角由陀螺儀、加速度計與 GPS 速度估算，誤差約 ±5°；只記錄時速 15 km/h 以上的壓車。App 不會因為壓車角度給獎勵，請在安全範圍內騎乘。</p>
         </div>
       </section>
 
@@ -701,6 +741,41 @@ brk.addEventListener('pointerdown',bOn);brk.addEventListener('pointerup',bOff);b
 brk.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();bOn(e)}});brk.addEventListener('keyup',bOff);
 brk.addEventListener('contextmenu',e=>e.preventDefault());
 $('#snd').addEventListener('click',()=>{sound=!sound;$('#snd').textContent='引擎聲：'+(sound?'開':'關');$('#snd').setAttribute('aria-pressed',sound);audio(sound)});
+/* ---------- lean angle ----------
+   Phone upright on the handlebar, screen facing the rider. Gyro roll rate (about the screen normal) is integrated,
+   then pulled toward a reference: the gravity angle when slow (true static tilt), or atan(v·yawRate/g) when moving,
+   because in a steady turn the accelerometer alone reads almost upright. Positive = lean right. */
+const LN={on:false,ref:null,lean:0,s:-1,corr:0,last:0,lastAcc:null,maxL:0,maxR:0,got:0};
+const D2R=Math.PI/180;
+function onMotion(e){
+  const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;LN.got++;
+  const now=performance.now(),dt=LN.last?Math.min((now-LN.last)/1000,.1):0;LN.last=now;
+  const gx=g.x,gy=g.y;if(Math.hypot(gx,gy)<4){$('#leanNote').textContent='請把手機直立固定，螢幕朝向你';return}
+  if(!LN.ref){LN.ref=[gx,gy];LN.lean=0;LN.lastAcc=0;$('#leanNote').textContent='已校正，車身打直時為 0°';return}
+  const [rx,ry]=LN.ref,acc=Math.atan2(rx*gy-ry*gx,rx*gx+ry*gy)/D2R;
+  const rr=e.rotationRate||{},a=rr.alpha||0,b=rr.beta||0,c=rr.gamma||0,v=spd/3.6;
+  if(LN.lastAcc!=null&&dt>0&&v<4){const dA=(acc-LN.lastAcc)/dt;if(Math.abs(a)>8&&Math.abs(dA)>8){LN.corr+=Math.sign(dA*a);if(LN.corr>5)LN.s=1;else if(LN.corr<-5)LN.s=-1}}
+  LN.lastAcc=acc;
+  LN.lean+=LN.s*a*dt;
+  let target,k;
+  if(v<4){target=acc;k=.08}else{const yaw=Math.hypot(b,c)*D2R,mag=Math.min(Math.atan(v*yaw/9.81)/D2R,65);target=Math.sign(LN.lean||acc)*mag;k=.02}
+  LN.lean=Math.max(-70,Math.min(70,LN.lean*(1-k)+target*k));
+  if(spd>=15){LN.maxR=Math.max(LN.maxR,LN.lean);LN.maxL=Math.max(LN.maxL,-LN.lean)}
+}
+function leanPerm(){try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')return DeviceMotionEvent.requestPermission().then(r=>r==='granted').catch(()=>false)}catch(e){}
+  return Promise.resolve(typeof DeviceMotionEvent!=='undefined')}
+function leanStart(){Object.assign(LN,{on:true,ref:null,lean:0,last:0,lastAcc:null,maxL:0,maxR:0,got:0,corr:0});addEventListener('devicemotion',onMotion);
+  setTimeout(()=>{if(LN.on&&!LN.got)$('#leanNote').textContent='這台裝置沒有提供動作感測，無法記錄傾角'},2500)}
+function leanStop(){if(LN.on)removeEventListener('devicemotion',onMotion);LN.on=false}
+function leanShow(){const L=LN.lean,a=Math.round(Math.abs(L));
+  $('#leanG').style.transform=`rotate(${L.toFixed(1)}deg)`;$('#leanV').textContent=a+'°';$('#leanD').textContent=a<3?'直立':L>0?'右傾':'左傾';
+  $('#lmaxL').textContent=Math.round(LN.maxL)+'°';$('#lmaxR').textContent=Math.round(LN.maxR)+'°'}
+function renderLeanHist(){const R=st.rides||[];
+  const bl=Math.max(0,...R.map(r=>r.l)),br=Math.max(0,...R.map(r=>r.r));
+  $('#leanBest').innerHTML=R.length?`<span class="lbest">左最佳<b>${bl}°</b></span><span class="lbest">右最佳<b>${br}°</b></span>`:'';
+  $('#leanHist').innerHTML=R.length?R.slice(0,8).map(r=>`<li><span>${esc(r.d)}${r.sim?'（模擬）':''}・${r.km} km・最高 ${r.v} km/h</span><span>左 ${r.l}°</span><span>右 ${r.r}°</span></li>`).join(''):'<li><span class="sub" style="margin:0">還沒有紀錄，騎一趟就會出現</span></li>'}
+$('#leanZero').addEventListener('click',()=>{LN.ref=null;LN.lean=0;LN.lastAcc=null;leanShow();toast(LN.on?'已歸零，車身打直時為 0°':'出發後會自動校正，也可以騎乘中停車按歸零')});
+
 /* ride mode: real GPS when the page may use location, else the simulated route */
 let canGPS=false;try{canGPS='geolocation' in navigator&&window.isSecureContext&&window.top===window}catch(e){canGPS=false}
 let mode=canGPS?'gps':'sim',wl=null;
@@ -714,7 +789,7 @@ function rideFrame(){
   $('#sKm').textContent=km.toFixed(2);$('#sT').textContent=fmtT(simT);$('#sAvg').textContent=simT>1?Math.round(km/(simT/3600)):0;$('#sMax').textContent=Math.round(maxS);
   const lock=spd>10;if(lock!==riding){riding=lock;$('#tabs').classList.toggle('lock',lock)}
   $('#rideSub').textContent=lock?'騎乘模式：其他功能已鎖定，請專心騎車':run&&run.gps?'低速或停等中，定位持續記錄':'低速或停等中';
-  updSpd();
+  updSpd();leanShow();
   if(nodes&&ac&&st.bike.type==='ev'){const t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(220+spd*16,t,.05);nodes.o2.frequency.setTargetAtTime(110+spd*8,t,.05);nodes.f.frequency.setTargetAtTime(2400,t,.05)}
   else if(nodes&&ac){const rpm=spd>0?1800+spd*95:1400,fq=rpm/60,t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(fq*2,t,.05);nodes.o2.frequency.setTargetAtTime(fq,t,.05);nodes.f.frequency.setTargetAtTime(300+rpm*.3,t,.05)}
 }
@@ -747,20 +822,23 @@ function startGPS(){
   run.iv=setInterval(step,200);
 }
 function stopRide(done){
-  const viol=run?run.viol:0;
+  const viol=run?run.viol:0,wasGps=!!(run&&run.gps);leanStop();
+  if(done&&km>0.05){st.rides=[{d:mmdd(),km:+km.toFixed(1),l:Math.round(LN.maxL),r:Math.round(LN.maxR),v:Math.round(maxS),sim:!wasGps}].concat(st.rides||[]).slice(0,20)}
   if(run){cancelAnimationFrame(run.raf);if(run.iv)clearInterval(run.iv);if(run.watch!=null)try{navigator.geolocation.clearWatch(run.watch)}catch(e){}run=null}
   wake(false);
   riding=false;$('#tabs').classList.remove('lock');$('#go').textContent=mode==='gps'?'開始騎乘':'開始模擬騎乘';
   if(done&&km>0.05){st.odo=Math.round(st.odo+km);
     let up=gainXP(Math.round(km*20),'騎乘 '+km.toFixed(1)+' km'),msg=`+${km.toFixed(1)} km 已加入里程。${st.pet.name} +${Math.round(km*20)} 經驗`;
     if(!viol){up=gainXP(30,'整趟無超速獎勵')||up;mood(10);st.pet.fine=0;st.tix++;msg+='，無超速再 +30 與 1 張抽卡券'}else msg+=`，但超速 ${viol} 次`;
-    save();renderCare();renderFuel();renderPet();renderCards();toast(up?up:msg)}
+    msg+=`。壓車 左 ${Math.round(LN.maxL)}°／右 ${Math.round(LN.maxR)}°`;
+    save();renderCare();renderFuel();renderPet();renderCards();renderLeanHist();toast(up?up:msg)}
   spd=0;updSpd();$('#cam').classList.remove('on');$('#rideSub').textContent=idleText();
 }
 $('#go').addEventListener('click',()=>{
   if(run){stopRide(true);return}
-  km=0;simT=0;maxS=0;spd=0;
-  if(mode==='gps'){startGPS();return}
+  km=0;simT=0;maxS=0;spd=0;Object.assign(LN,{lean:0,maxL:0,maxR:0});
+  if(mode==='gps'){const perm=leanPerm();startGPS();
+    perm.then(ok=>{if(run&&run.gps){if(ok)leanStart();else $('#leanNote').textContent='沒有允許「動作與方向」，無法記錄傾角'}});return}
   $('#go').textContent='停車結束';
   run={t0:performance.now(),last:performance.now(),raf:0,viol:0,hit:new Set()};
   const total=PROFILE.reduce((s,p)=>s+p[0],0);
@@ -770,6 +848,7 @@ $('#go').addEventListener('click',()=>{
     let acc=0,tgt=0;for(const p of PROFILE){acc+=p[0];if(el<acc){tgt=p[1];break}}
     if(braking)tgt=Math.round(tgt*0.68);
     spd+=(tgt-spd)*Math.min(1,dt*(tgt>spd?1.1:1.8));if(spd<.3)spd=0;
+    if(spd>=15){LN.lean=30*Math.sin(simT/7)*Math.min(1,spd/55);LN.maxR=Math.max(LN.maxR,LN.lean);LN.maxL=Math.max(LN.maxL,-LN.lean)}else LN.lean*=.9;
     km+=spd*dt*4/3600;simT+=dt*4;maxS=Math.max(maxS,spd);
     rideFrame();
     const c=CAMS.find(c=>c.at>km&&c.at-km<0.3);const box=$('#cam');
@@ -1078,7 +1157,7 @@ $('#segP').addEventListener('click',()=>pseg('P'));$('#segC').addEventListener('
 /* ---------- boot ---------- */
 renderCams();renderRain();renderMap();renderFuel();renderCare();renderChat();aiState();renderPet();renderCards();
 $('#rideSub').textContent=idleText();
-$('#lim').value=st.limit||60;setMode(mode);
+$('#lim').value=st.limit||60;setMode(mode);leanShow();renderLeanHist();
 if(!st.user)openOb(1);
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 show(location.hash.slice(1)||'ride');
