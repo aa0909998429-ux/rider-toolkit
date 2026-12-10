@@ -57,6 +57,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 14px;cursor:pointer;background:var(--bg)}
 .btn input{position:absolute;opacity:0;width:1px;height:1px}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .row>*{flex:1 1 auto}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
@@ -561,7 +562,8 @@ label.f{font-size:13px;color:var(--mute)}
         <p class="sub">拍一張車子側面照，它就是你在 App 裡的車模型，也會變成一張專屬機車卡。</p>
         <div class="show" id="obShow"></div>
         <div class="row fld">
-          <label class="btn pri" style="color:#fff">拍照或選照片<input type="file" accept="image/*" capture="environment" id="obPhoto"></label>
+          <label class="btn pri">拍照<input type="file" accept="image/*" capture="environment" id="obPhoto"></label>
+          <label class="btn">從相簿選<input type="file" accept="image/*" id="obPhotoLib"></label>
           <button id="obNoPhoto" hidden>改用示意圖</button>
         </div>
         <p class="sub" style="font-size:13px;margin:6px 0 0">側面、整台入鏡、光線充足最好看。照片只存在你的手機裡。</p>
@@ -1148,8 +1150,9 @@ function shrink(file){return new Promise((res,rej)=>{const img=new Image(),url=U
   img.onload=()=>{const k=Math.min(1,720/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.8))};
   img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
-$('#obPhoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{ob.b.photo=await shrink(f);obShow()}catch(err){toast('這張照片讀不到，換一張試試')}});
+const onObPhoto=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{ob.b.photo=await shrink(f);obShow()}catch(err){toast('這張照片讀不到，換一張試試')}};
+$('#obPhoto').addEventListener('change',onObPhoto);$('#obPhotoLib').addEventListener('change',onObPhoto);
 $('#obNoPhoto').addEventListener('click',()=>{ob.b.photo='';obShow()});
 $('#obDone').addEventListener('click',()=>{
   const first=!st.user,b=ob.b,changed=st.bike.type!==b.type;
