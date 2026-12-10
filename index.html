@@ -2,9 +2,17 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>騎士工具箱</title>
 <meta name="claude:search" content="機車騎士 App 的可點選原型，裝在手機外框裡：模擬 GPS 時速與測速照相提醒、會依降雨機率換裝的雨衣吉祥物、台灣縣市六角格地圖打卡遊戲、電子發票與拍收據的油耗記帳、保養提醒與 AI 機車顧問對話，以及會隨騎乘里程升級、超速會被扣經驗的騎士寵物。註冊時選真實品牌車款並上傳自己的車照，騎車賺抽卡券抽依售價分 N、R、SR、SSR 等級的機車卡。紅色車殼與深色儀表配色。也可稱為機車 App mockup、騎士助手、環島集章遊戲。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="騎士工具箱">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#b8132b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -222,7 +230,10 @@ label.f{font-size:13px;color:var(--mute)}
   .intro{display:none}
   .phone{width:100%;height:100%;min-height:0;border:0;border-radius:0;box-shadow:none;grid-template-rows:minmax(0,1fr) auto}
   .sbar{display:none}
-  .ob{inset:0}
+  .ob{inset:0;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  .main{padding-top:env(safe-area-inset-top,0px)}
+  .tabs{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 </head>
@@ -230,7 +241,7 @@ label.f{font-size:13px;color:var(--mute)}
 <div class="stage">
   <div class="intro">
     <h1>騎士 App 原型</h1>
-    <p>點右邊手機裡的分頁試用，或從下面直接跳過去。GPS、推播、電子發票在原型中用模擬資料示範；AI 顧問和拍收據辨識是真的會回答。</p>
+    <p>點右邊手機裡的分頁試用，或從下面直接跳過去。加到 iPhone 主畫面後，騎乘頁會用真實 GPS 測速；推播、電子發票為模擬資料。AI 顧問和拍收據辨識在 claude.ai 版本會真的回答。</p>
     <ul class="feat">
       <li><button data-ob="1"><b>註冊與我的車</b><span>選車種、品牌、車款，打造可換色、掛車牌的車模型</span></button></li>
       <li><button data-go="ride"><b>騎乘儀表</b><span>GPS 時速、騎乘模式鎖定、測速照相提醒、自動累計里程</span></button></li>
@@ -260,15 +271,24 @@ label.f{font-size:13px;color:var(--mute)}
           </div>
         </div>
         <div class="cam" id="cam" role="status"><span class="lim" id="camLim">50</span><div><b id="camT">前方 300 m 測速照相</b><span id="camS">目前時速在限速內</span></div></div>
-        <div class="row" style="margin-top:12px">
-          <button class="pri" id="go">開始模擬騎乘</button>
+        <div class="seg" id="modeSeg" style="margin-top:12px"><button data-m="gps">真實 GPS</button><button data-m="sim">模擬路線</button></div>
+        <div class="row" style="margin-top:8px">
+          <button class="pri" id="go">開始騎乘</button>
           <button id="snd" aria-pressed="false">引擎聲：關</button>
         </div>
-        <button id="brake" style="width:100%;margin-top:8px;touch-action:none;user-select:none;-webkit-user-select:none">按住減速（看到測速提醒時用）</button>
-        <div class="card">
-          <h3>路線上的測速照相</h3>
-          <ul class="camlist" id="camList"></ul>
-          <p class="sub" style="margin:8px 0 0">正式版讀取手機 GPS，每秒更新時速；測速點來自警政署開放資料。原型時間快轉 4 倍。</p>
+        <div id="simBox">
+          <button id="brake" style="width:100%;margin-top:8px;touch-action:none;user-select:none;-webkit-user-select:none">按住減速（看到測速提醒時用）</button>
+          <div class="card">
+            <h3>路線上的測速照相</h3>
+            <ul class="camlist" id="camList"></ul>
+            <p class="sub" style="margin:8px 0 0">模擬一段通勤路線，時間快轉 4 倍；測速點在正式版會改用警政署開放資料。</p>
+          </div>
+        </div>
+        <div id="gpsBox" class="card">
+          <h3>速限提醒</h3>
+          <div class="row" style="flex-wrap:nowrap"><label for="lim" style="flex:0 0 auto">超過</label><input type="number" id="lim" min="20" max="130" step="5" style="max-width:5.5em"><span style="flex:1 1 auto">km/h 持續 5 秒算一次超速</span></div>
+          <p class="sub" style="margin:8px 0 0">把手機固定在車架上再出發，騎乘中其他分頁會鎖住。iPhone 鎖定螢幕後網頁 App 會停止定位，App 會盡量讓螢幕保持開啟。</p>
+          <p class="sub" id="gpsNote" style="margin:6px 0 0"></p>
         </div>
       </section>
 
@@ -664,7 +684,7 @@ function drawSpd(){
 function arc(a,b,rr){const p=geo?geo.pt:null;if(!p)return'';const [x1,y1]=p(a,rr),[x2,y2]=p(b,rr);return `M${x1} ${y1}A${rr} ${rr} 0 ${(b-a)/120*240>180?1:0} 1 ${x2} ${y2}`}
 function updSpd(){if(!geo)return;const va=$('#va');if(!va)return;
   va.setAttribute('d',spd>0.5?arc(0,Math.min(spd,120),geo.r):'');$('#vt').textContent=Math.round(spd);
-  $('#gps').textContent=run?'GPS ±3 m（模擬）':'GPS 待命'}
+  $('#gps').textContent=!run?'GPS 待命':!run.gps?'GPS ±3 m（模擬）':run.acc?`GPS ±${Math.round(run.acc)} m`:'定位中…'}
 const spdRO=new ResizeObserver(drawSpd);spdRO.observe($('#spdBox'));
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function renderCams(){$('#camList').innerHTML=CAMS.map(c=>`<li><span>${c.t}・限速 ${c.lim}</span><span class="nw">${km>c.at?'已通過':'約 '+(c.at-km).toFixed(1)+' km'}</span></li>`).join('')}
@@ -681,10 +701,56 @@ brk.addEventListener('pointerdown',bOn);brk.addEventListener('pointerup',bOff);b
 brk.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();bOn(e)}});brk.addEventListener('keyup',bOff);
 brk.addEventListener('contextmenu',e=>e.preventDefault());
 $('#snd').addEventListener('click',()=>{sound=!sound;$('#snd').textContent='引擎聲：'+(sound?'開':'關');$('#snd').setAttribute('aria-pressed',sound);audio(sound)});
+/* ride mode: real GPS when the page may use location, else the simulated route */
+let canGPS=false;try{canGPS='geolocation' in navigator&&window.isSecureContext&&window.top===window}catch(e){canGPS=false}
+let mode=canGPS?'gps':'sim',wl=null;
+async function wake(on){try{if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){await wl.release();wl=null}}catch(e){wl=null}}
+function setMode(m){if(run)return;if(m==='gps'&&!canGPS){toast('這裡無法使用定位，請用加到主畫面的 App 開啟');m='sim'}
+  mode=m;document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('#simBox').hidden=m!=='sim';$('#gpsBox').hidden=m!=='gps';$('#go').textContent=m==='gps'?'開始騎乘':'開始模擬騎乘'}
+$('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
+$('#lim').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=20&&v<=130){st.limit=v;save()}else e.target.value=st.limit||60});
+function rideFrame(){
+  $('#sKm').textContent=km.toFixed(2);$('#sT').textContent=fmtT(simT);$('#sAvg').textContent=simT>1?Math.round(km/(simT/3600)):0;$('#sMax').textContent=Math.round(maxS);
+  const lock=spd>10;if(lock!==riding){riding=lock;$('#tabs').classList.toggle('lock',lock)}
+  $('#rideSub').textContent=lock?'騎乘模式：其他功能已鎖定，請專心騎車':run&&run.gps?'低速或停等中，定位持續記錄':'低速或停等中';
+  updSpd();
+  if(nodes&&ac&&st.bike.type==='ev'){const t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(220+spd*16,t,.05);nodes.o2.frequency.setTargetAtTime(110+spd*8,t,.05);nodes.f.frequency.setTargetAtTime(2400,t,.05)}
+  else if(nodes&&ac){const rpm=spd>0?1800+spd*95:1400,fq=rpm/60,t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(fq*2,t,.05);nodes.o2.frequency.setTargetAtTime(fq,t,.05);nodes.f.frequency.setTargetAtTime(300+rpm*.3,t,.05)}
+}
+function hav(a,b){const R=6371000,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function startGPS(){
+  run={gps:true,t0:performance.now(),raf:0,viol:0,hit:new Set(),watch:null,prev:null,gspd:0,acc:0,fixT:0,overSince:0,flag:false};
+  $('#go').textContent='停車結束';$('#gpsNote').textContent='';wake(true);
+  const onPos=p=>{if(!run||!run.gps)return;const c=p.coords,t=p.timestamp,here={lat:c.latitude,lon:c.longitude,t};
+    run.acc=c.accuracy;run.fixT=performance.now();
+    let v=c.speed!=null&&c.speed>=0?c.speed*3.6:null;
+    if(c.accuracy<=40){
+      if(!run.prev)run.prev=here;
+      else{const d=hav(run.prev,here),dt=(t-run.prev.t)/1000;
+        if(dt>0&&d>Math.max(5,c.accuracy*0.5)){const vv=d/dt*3.6;if(vv<220){km+=d/1000;if(v==null)v=vv}run.prev=here}}
+    }
+    if(v!=null)run.gspd=v};
+  const onErr=e=>{if(!run||!run.gps)return;
+    if(e.code===1){$('#gpsNote').textContent='沒有定位權限：到 iPhone「設定 > 隱私權與安全性 > 定位服務」開啟 Safari 網站的定位，或先用模擬路線。';toast('沒有定位權限');stopRide(false)}
+    else $('#gpsNote').textContent='GPS 訊號弱，移到開闊處會比較準。'};
+  try{run.watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){toast('無法啟動定位');stopRide(false);return}
+  const step=()=>{if(!run)return;const now=performance.now();
+    simT=(now-run.t0)/1000;if(now-run.fixT>6000)run.gspd=0;
+    spd+=(run.gspd-spd)*0.45;if(spd<.5)spd=0;maxS=Math.max(maxS,spd);
+    const lim=st.limit||60,box=$('#cam');
+    if(spd>lim+0.5){if(!run.overSince)run.overSince=now;
+      box.classList.add('on','over');$('#camLim').textContent=lim;$('#camT').textContent=`超過速限 ${lim} km/h`;$('#camS').textContent=`目前 ${Math.round(spd)} km/h，請減速`;
+      if(!run.flag&&now-run.overSince>5000){run.flag=true;run.viol++;gainXP(-40,`超速（設定 ${lim}，時速 ${Math.round(spd)}）`);mood(-20);st.pet.fine=1;save();renderPet();toast(`超速了！${st.pet.name}嚇到了：−40 經驗、心情 −20`)}}
+    else{run.overSince=0;if(spd<lim-5)run.flag=false;box.classList.remove('on','over')}
+    rideFrame()};
+  run.iv=setInterval(step,200);
+}
 function stopRide(done){
   const viol=run?run.viol:0;
-  if(run){cancelAnimationFrame(run.raf);run=null}
-  riding=false;$('#tabs').classList.remove('lock');$('#go').textContent='開始模擬騎乘';
+  if(run){cancelAnimationFrame(run.raf);if(run.iv)clearInterval(run.iv);if(run.watch!=null)try{navigator.geolocation.clearWatch(run.watch)}catch(e){}run=null}
+  wake(false);
+  riding=false;$('#tabs').classList.remove('lock');$('#go').textContent=mode==='gps'?'開始騎乘':'開始模擬騎乘';
   if(done&&km>0.05){st.odo=Math.round(st.odo+km);
     let up=gainXP(Math.round(km*20),'騎乘 '+km.toFixed(1)+' km'),msg=`+${km.toFixed(1)} km 已加入里程。${st.pet.name} +${Math.round(km*20)} 經驗`;
     if(!viol){up=gainXP(30,'整趟無超速獎勵')||up;mood(10);st.pet.fine=0;st.tix++;msg+='，無超速再 +30 與 1 張抽卡券'}else msg+=`，但超速 ${viol} 次`;
@@ -693,7 +759,9 @@ function stopRide(done){
 }
 $('#go').addEventListener('click',()=>{
   if(run){stopRide(true);return}
-  km=0;simT=0;maxS=0;spd=0;$('#go').textContent='停車結束';
+  km=0;simT=0;maxS=0;spd=0;
+  if(mode==='gps'){startGPS();return}
+  $('#go').textContent='停車結束';
   run={t0:performance.now(),last:performance.now(),raf:0,viol:0,hit:new Set()};
   const total=PROFILE.reduce((s,p)=>s+p[0],0);
   const step=now=>{
@@ -703,17 +771,13 @@ $('#go').addEventListener('click',()=>{
     if(braking)tgt=Math.round(tgt*0.68);
     spd+=(tgt-spd)*Math.min(1,dt*(tgt>spd?1.1:1.8));if(spd<.3)spd=0;
     km+=spd*dt*4/3600;simT+=dt*4;maxS=Math.max(maxS,spd);
-    updSpd();$('#sKm').textContent=km.toFixed(2);$('#sT').textContent=fmtT(simT);$('#sAvg').textContent=simT>1?Math.round(km/(simT/3600)):0;$('#sMax').textContent=Math.round(maxS);
-    const lock=spd>10;if(lock!==riding){riding=lock;$('#tabs').classList.toggle('lock',lock)}
-    $('#rideSub').textContent=lock?'騎乘模式：其他功能已鎖定，請專心騎車':'低速或停等中';
+    rideFrame();
     const c=CAMS.find(c=>c.at>km&&c.at-km<0.3);const box=$('#cam');
     if(c){const m=Math.round((c.at-km)*1000);box.classList.add('on');$('#camLim').textContent=c.lim;$('#camT').textContent=`前方 ${m} m ${c.t}`;
       const over=Math.round(spd)>c.lim;box.classList.toggle('over',over);
       if(over&&!run.hit.has(c.at)&&c.at-km<0.1){run.hit.add(c.at);run.viol++;gainXP(-40,`測速點超速（限速 ${c.lim}，時速 ${Math.round(spd)}）`);mood(-20);st.pet.fine=1;save();renderPet();toast(`超速被拍！${st.pet.name}嚇到了：−40 經驗、心情 −20`)}$('#camS').textContent=over?`超速！目前 ${Math.round(spd)} km/h，請減速`:'目前時速在限速內'}
     else box.classList.remove('on');
     renderCams();
-    if(nodes&&ac&&st.bike.type==='ev'){const t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(220+spd*16,t,.05);nodes.o2.frequency.setTargetAtTime(110+spd*8,t,.05);nodes.f.frequency.setTargetAtTime(2400,t,.05)}
-    else if(nodes&&ac){const rpm=spd>0?1800+spd*95:1400,fq=rpm/60,t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(fq*2,t,.05);nodes.o2.frequency.setTargetAtTime(fq,t,.05);nodes.f.frequency.setTargetAtTime(300+rpm*.3,t,.05)}
     run.raf=requestAnimationFrame(step)};
   run.raf=requestAnimationFrame(step);
 });
@@ -806,9 +870,9 @@ let ai=null,aiImg=false;
   if(ai){try{const lim=await ai.limits?.();aiImg=!!(lim&&lim.images)}catch(e){aiImg=false}}
   aiState()})();
 function aiState(){
-  $('#aiNote').textContent=ai?'':'這個畫面在 claude.ai 開啟時才能真的回答；下面是示範對話。';
+  $('#aiNote').textContent=ai?'':'AI 顧問目前只在 claude.ai 版本可以使用，iPhone App 版需要之後加上後端服務；下面是示範對話。';
   $('#send').disabled=!ai;$('#picBtn').style.display=ai&&aiImg?'':'none';
-  $('#ocrMsg').textContent=ai&&aiImg?'':'拍收據辨識需在 claude.ai 開啟並允許 AI 使用。';
+  $('#ocrMsg').textContent=ai&&aiImg?'':'拍收據辨識目前只在 claude.ai 版本可以使用，這裡請手動輸入。';
   $('#ocrBtn').style.opacity=ai&&aiImg?1:.5;
 }
 $('#ocr').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
@@ -1014,7 +1078,9 @@ $('#segP').addEventListener('click',()=>pseg('P'));$('#segC').addEventListener('
 /* ---------- boot ---------- */
 renderCams();renderRain();renderMap();renderFuel();renderCare();renderChat();aiState();renderPet();renderCards();
 $('#rideSub').textContent=idleText();
+$('#lim').value=st.limit||60;setMode(mode);
 if(!st.user)openOb(1);
+if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 show(location.hash.slice(1)||'ride');
 }
 </script>
