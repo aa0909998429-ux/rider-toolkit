@@ -62,7 +62,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .row>*{flex:1 1 auto}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
 .card h3{font-size:20px;margin:0 0 6px}
-input[type=number],input[type=date],input[type=time],input[type=text],select,textarea{font:16px "Noto Sans TC",sans-serif;width:100%;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=number],input[type=date],input[type=time],input[type=text],input[type=email],input[type=password],select,textarea{font:16px "Noto Sans TC",sans-serif;width:100%;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 input[type=range]{width:100%;accent-color:var(--red);min-height:40px}
 label.f{font-size:13px;color:var(--mute)}
 .meter{height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
@@ -83,6 +83,11 @@ label.f{font-size:13px;color:var(--mute)}
 .cam.over{background:#e0263f;color:#fff}
 .lim{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;border:6px solid #e0263f;display:grid;place-items:center;font:700 22px "Saira Condensed",sans-serif;color:#15171b}
 .cam b{display:block;font-size:17px}
+.cam .lim.t{font:700 18px "Noto Sans TC",sans-serif}
+.cbar{display:block;height:6px;border-radius:3px;background:rgba(0,0,0,.18);margin-top:6px;overflow:hidden}
+.cbar i{display:block;height:100%;width:0;background:currentColor;border-radius:3px}
+.rep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rep button{padding:0 6px;font-size:14px}
 .camlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
 .camlist li{display:flex;justify-content:space-between;gap:8px}
 /* lean angle */
@@ -213,6 +218,8 @@ label.f{font-size:13px;color:var(--mute)}
 .steps{display:flex;gap:6px;margin:4px 0 12px}
 .steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
 .steps i.on{background:var(--red)}
+#acct{z-index:7}
+.acard{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 .obp{display:none}
 .obp.on{display:block}
 .obp .fld{margin-top:10px}
@@ -298,6 +305,7 @@ label.f{font-size:13px;color:var(--mute)}
             <div><b id="sMax">0</b><span>最高 km/h</span></div>
           </div>
         </div>
+        <div class="cam" id="cam" role="status" aria-live="assertive"><span class="lim" id="camLim">50</span><div style="flex:1;min-width:0"><b id="camT">前方 300 m 測速照相</b><span id="camS">目前時速在限速內</span><i class="cbar"><i id="camBar"></i></i></div></div>
         <div class="incl" id="leanBox">
           <div class="ih"><h3>傾角儀</h3><span class="chip" id="leanHz">待命</span><button class="x" id="leanZero">歸零</button></div>
           <svg class="g" viewBox="0 0 320 192" role="img" aria-label="傾角儀錶">
@@ -330,7 +338,6 @@ label.f{font-size:13px;color:var(--mute)}
           <div class="tl"><span>上：右傾　下：左傾　虛線 30°／45°</span><span>最近 30 秒</span></div>
           <p id="leanNote">出發前讓車身打直，App 會自動歸零</p>
         </div>
-        <div class="cam" id="cam" role="status"><span class="lim" id="camLim">50</span><div><b id="camT">前方 300 m 測速照相</b><span id="camS">目前時速在限速內</span></div></div>
         <div class="seg" id="modeSeg" style="margin-top:12px"><button data-m="gps">真實 GPS</button><button data-m="sim">模擬路線</button></div>
         <div class="row" style="margin-top:8px">
           <button class="pri" id="go">開始騎乘</button>
@@ -349,6 +356,15 @@ label.f{font-size:13px;color:var(--mute)}
           <div class="row" style="flex-wrap:nowrap"><label for="lim" style="flex:0 0 auto">超過</label><input type="number" id="lim" min="20" max="130" step="5" style="max-width:5.5em"><span style="flex:1 1 auto">km/h 持續 5 秒算一次超速</span></div>
           <p class="sub" style="margin:8px 0 0">把手機固定在車架上再出發，騎乘中其他分頁會鎖住。iPhone 鎖定螢幕後網頁 App 會停止定位，App 會盡量讓螢幕保持開啟。</p>
           <p class="sub" id="gpsNote" style="margin:6px 0 0"></p>
+        </div>
+        <div id="alertBox" class="card">
+          <h3>測速與科技執法提醒</h3>
+          <div class="row" style="flex-wrap:nowrap;justify-content:space-between"><span>語音提醒</span><button id="voice" aria-pressed="true" style="min-width:5em">開</button></div>
+          <p class="sub" id="camInfo" style="margin:6px 0 0;font-size:13px">載入測速資料中…</p>
+          <h3 style="margin-top:12px">一鍵回報（在目前位置標記）</h3>
+          <div class="rep"><button data-r="f">測速照相</button><button data-r="r">科技執法路口</button><button data-r="p">警察出沒</button></div>
+          <p class="sub" id="repInfo" style="margin:6px 0 0;font-size:13px"></p>
+          <p class="sub" style="margin:6px 0 0;font-size:13px">依行進方向，在前方 500 m（時速 70 以上 800 m）與 200 m 語音提醒；方向不同的測速點不會提醒。回報點目前只存在這支手機，登入後會備份到你的帳號。</p>
         </div>
         <div class="card">
           <h3>傾角紀錄</h3>
@@ -443,6 +459,7 @@ label.f{font-size:13px;color:var(--mute)}
         <h2>保養</h2>
         <div class="seg"><button id="segM" class="on">保養提醒</button><button id="segA">AI 顧問</button></div>
         <div id="paneM">
+          <div class="card acard"><div style="flex:1;min-width:0"><b id="acState">尚未登入</b><div class="sub" id="acState2" style="margin:2px 0 0;font-size:13px">登入後，資料會備份到雲端</div></div><button id="acOpen">登入／註冊</button></div>
           <div class="garage">
             <div class="show" id="gShow"></div>
             <div><b id="gName" style="font-size:18px"></b><div class="sub" id="gMeta" style="margin:2px 0 8px"></div>
@@ -526,13 +543,35 @@ label.f{font-size:13px;color:var(--mute)}
         </div>
       </section>
     </div>
+    <div class="ob" id="acct" role="dialog" aria-label="騎士帳號">
+      <h2 id="acH">登入騎士帳號</h2>
+      <p class="sub">登入後，騎乘與傾角紀錄、我的車、寵物、抽到的卡和回報點都會備份到雲端，換手機也不會不見。</p>
+      <p class="sub" id="acOff" hidden>帳號功能還沒啟用：需要先把 Firebase 專案設定填進 firebase-config.js。</p>
+      <div id="acOutBox">
+        <div class="seg" id="acSeg"><button data-a="in" class="on">登入</button><button data-a="up">註冊</button></div>
+        <div class="fld"><label class="f" for="acEmail">Email</label><input type="email" id="acEmail" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false"></div>
+        <div class="fld"><label class="f" for="acPw">密碼（至少 6 個字）</label><input type="password" id="acPw" autocomplete="current-password"></div>
+        <p class="err" id="acErr" role="alert"></p>
+        <button class="pri" id="acGo" style="width:100%">登入</button>
+        <button id="acGoogle" style="width:100%;margin-top:8px">用 Google 帳號繼續</button>
+        <button class="link" id="acForgot">忘記密碼</button>
+      </div>
+      <div id="acInBox" hidden>
+        <div class="card" style="margin-top:0"><b id="acWho"></b><div class="sub" id="acSync" style="margin:4px 0 0"></div></div>
+        <button id="acSyncNow" style="width:100%;margin-top:8px">立即備份</button>
+        <button id="acOut" style="width:100%;margin-top:8px">登出</button>
+        <p class="sub" style="margin:8px 0 0;font-size:13px">登出後，這支手機上的資料會留著。</p>
+      </div>
+      <button class="link" id="acClose">關閉</button>
+    </div>
     <div class="ob" id="ob" role="dialog" aria-label="註冊騎士帳號">
       <div class="steps"><i></i><i></i><i></i></div>
       <div class="obp" id="ob1">
         <h2>建立騎士帳號</h2>
         <p class="sub">先認識一下你，再來看看你的車。</p>
         <div class="fld"><label class="f" for="obNick">暱稱</label><input type="text" id="obNick" maxlength="12" placeholder="例如：阿騎"></div>
-        <p class="sub" style="margin-top:10px;font-size:13px">正式版會用手機號碼簡訊驗證登入；原型只需要暱稱。</p>
+        <p class="sub" style="margin-top:10px;font-size:13px">先用暱稱開始也可以，之後到「保養」頁登入就會把資料備份到雲端。</p>
+        <button class="link" id="obAcct" style="margin-top:0">已經有帳號？登入</button>
         <p class="err" id="obErr1"></p>
         <div class="obnav"><button class="pri" id="obN1">下一步</button></div>
         <button class="link" id="obSkip">略過，直接看示範資料</button>
@@ -585,6 +624,7 @@ label.f{font-size:13px;color:var(--mute)}
   </div>
 </div>
 
+<script src="firebase-config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -714,7 +754,8 @@ if(!st||!Array.isArray(st.fills)){
 if(!st.pet)st.pet=freshPet();
 if(!st.bike||typeof st.bike!=='object')st.bike=defaultBike();
 if(st.tix==null){st.tix=4;st.pity=3;st.cards={'光陽|GP 125':2,'三陽|迪爵 125':1,'Gogoro|Viva Mix':1,'山葉|BWS 125':1,'Suzuki|GSX-8T':1}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const save=()=>{st.dirtyAt=Date.now();saveLocal();if(typeof cloudSoon==='function')cloudSoon()};
 let tt=0;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)};
 
 /* ---------- tabs ---------- */
@@ -771,27 +812,38 @@ $('#snd').addEventListener('click',()=>{sound=!sound;$('#snd').textContent='引�
 /* ---------- lean angle ----------
    Phone upright on the handlebar, screen facing the rider. Gyro roll rate (about the screen normal) is integrated,
    then pulled toward a reference: the gravity angle when slow (true static tilt), or atan(v·yawRate/g) when moving,
-   because in a steady turn the accelerometer alone reads almost upright. Positive = lean right. */
-const LN={on:false,ref:null,lean:0,s:-1,corr:0,last:0,lastAcc:null,maxL:0,maxR:0,got:0};
+   because in a steady turn the accelerometer alone reads almost upright. Positive = lean right.
+   Device axes (W3C): x = rider's right, y = up, z = toward the rider. Yaw about true vertical = γ·cosφ − β·sinφ,
+   positive = turning left, so the turn lean is −atan(v·yaw/g). Road vibration is zero-mean, so the signed yaw rate is
+   low-pass filtered and a small dead band keeps straight riding at 0°. Gyro bias is learned while standing still. */
+const LN={on:false,ref:null,lean:0,s:-1,corr:0,last:0,lastAcc:null,maxL:0,maxR:0,got:0,yf:0,bias:0};
 const D2R=Math.PI/180;
 function onMotion(e){
   const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;LN.got++;
   const now=performance.now(),dt=LN.last?Math.min((now-LN.last)/1000,.1):0;LN.last=now;
   const gx=g.x,gy=g.y;if(Math.hypot(gx,gy)<4){$('#leanNote').textContent='請把手機直立固定，螢幕朝向你';return}
-  if(!LN.ref){LN.ref=[gx,gy];LN.lean=0;LN.lastAcc=0;$('#leanNote').textContent='已校正，車身打直時為 0°';return}
+  if(!LN.ref){const c=LN.cal||(LN.cal={x:0,y:0,n:0});c.x+=gx;c.y+=gy;c.n++;
+    if(c.n<30){$('#leanNote').textContent='校正中，請保持車身打直…';return}
+    LN.ref=[c.x/c.n,c.y/c.n];LN.cal=null;LN.lean=0;LN.lastAcc=0;LN.af=0;$('#leanNote').textContent='已校正，車身打直時為 0°';return}
   const [rx,ry]=LN.ref,acc=Math.atan2(rx*gy-ry*gx,rx*gx+ry*gy)/D2R;
   const rr=e.rotationRate||{},a=rr.alpha||0,b=rr.beta||0,c=rr.gamma||0,v=spd/3.6;
   if(LN.lastAcc!=null&&dt>0&&v<4){const dA=(acc-LN.lastAcc)/dt;if(Math.abs(a)>8&&Math.abs(dA)>8){LN.corr+=Math.sign(dA*a);if(LN.corr>5)LN.s=1;else if(LN.corr<-5)LN.s=-1}}
+  const still=v<0.5&&LN.lastAcc!=null&&dt>0&&Math.abs(acc-LN.lastAcc)/dt<2&&Math.abs(a)<3;
+  if(still)LN.bias+=(a-LN.bias)*.02;
   LN.lastAcc=acc;
-  LN.lean+=LN.s*a*dt;
+  LN.lean+=LN.s*(a-LN.bias)*dt;
+  const ph=LN.lean*D2R,yaw=c*Math.cos(ph)-b*Math.sin(ph);
+  LN.yf+=(yaw-LN.yf)*Math.min(1,dt*4);
   let target,k;
-  if(v<4){target=acc;k=.08}else{const yaw=Math.hypot(b,c)*D2R,mag=Math.min(Math.atan(v*yaw/9.81)/D2R,65);target=Math.sign(LN.lean||acc)*mag;k=.02}
+  LN.af=LN.af==null?acc:LN.af+(acc-LN.af)*Math.min(1,dt*1.5);
+  if(v<4){target=LN.af;k=Math.min(1,dt*2)}
+  else{const y=Math.abs(LN.yf)<2.5?0:LN.yf;target=Math.max(-65,Math.min(65,-Math.atan(v*y*D2R/9.81)/D2R));k=Math.min(1,dt*2.5)}
   LN.lean=Math.max(-70,Math.min(70,LN.lean*(1-k)+target*k));
   if(spd>=15){LN.maxR=Math.max(LN.maxR,LN.lean);LN.maxL=Math.max(LN.maxL,-LN.lean)}
 }
 function leanPerm(){try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')return DeviceMotionEvent.requestPermission().then(r=>r==='granted').catch(()=>false)}catch(e){}
   return Promise.resolve(typeof DeviceMotionEvent!=='undefined')}
-function leanStart(){Object.assign(LN,{on:true,ref:null,lean:0,last:0,lastAcc:null,maxL:0,maxR:0,got:0,corr:0});addEventListener('devicemotion',onMotion);
+function leanStart(){Object.assign(LN,{on:true,ref:null,lean:0,last:0,lastAcc:null,maxL:0,maxR:0,got:0,corr:0,yf:0,af:null,cal:null});addEventListener('devicemotion',onMotion);
   setTimeout(()=>{if(LN.on&&!LN.got)$('#leanNote').textContent='這台裝置沒有提供動作感測，無法記錄傾角'},2500)}
 function leanStop(){if(LN.on)removeEventListener('devicemotion',onMotion);LN.on=false}
 /* inclinometer scale: ±60° arc around the tyre contact point (160,183); zones 0–30 / 30–45 / 45–60 */
@@ -819,7 +871,7 @@ function renderLeanHist(){const R=st.rides||[];
   const bl=Math.max(0,...R.map(r=>r.l)),br=Math.max(0,...R.map(r=>r.r));
   $('#leanBest').innerHTML=R.length?`<span class="lbest">左最佳<b>${bl}°</b></span><span class="lbest">右最佳<b>${br}°</b></span>`:'';
   $('#leanHist').innerHTML=R.length?R.slice(0,8).map(r=>`<li><span>${esc(r.d)}${r.sim?'（模擬）':''}・${r.km} km・最高 ${r.v} km/h</span><span>左 ${r.l}°</span><span>右 ${r.r}°</span></li>`).join(''):'<li><span class="sub" style="margin:0">還沒有紀錄，騎一趟就會出現</span></li>'}
-$('#leanZero').addEventListener('click',()=>{LN.ref=null;LN.lean=0;LN.lastAcc=null;leanShow();toast(LN.on?'已歸零，車身打直時為 0°':'出發後會自動校正，也可以騎乘中停車按歸零')});
+$('#leanZero').addEventListener('click',()=>{LN.ref=null;LN.cal=null;LN.lean=0;LN.lastAcc=null;LN.af=null;leanShow();toast(LN.on?'已歸零，車身打直時為 0°':'出發後會自動校正，也可以騎乘中停車按歸零')});
 
 /* ride mode: real GPS when the page may use location, else the simulated route */
 let canGPS=false;try{canGPS='geolocation' in navigator&&window.isSecureContext&&window.top===window}catch(e){canGPS=false}
@@ -827,7 +879,7 @@ let mode=canGPS?'gps':'sim',wl=null;
 async function wake(on){try{if(on&&navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen')}else if(!on&&wl){await wl.release();wl=null}}catch(e){wl=null}}
 function setMode(m){if(run)return;if(m==='gps'&&!canGPS){toast('這裡無法使用定位，請用加到主畫面的 App 開啟');m='sim'}
   mode=m;document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  $('#simBox').hidden=m!=='sim';$('#gpsBox').hidden=m!=='gps';$('#go').textContent=m==='gps'?'開始騎乘':'開始模擬騎乘'}
+  $('#simBox').hidden=m!=='sim';$('#gpsBox').hidden=m!=='gps';$('#alertBox').hidden=m!=='gps';$('#go').textContent=m==='gps'?'開始騎乘':'開始模擬騎乘'}
 $('#modeSeg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
 $('#lim').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v>=20&&v<=130){st.limit=v;save()}else e.target.value=st.limit||60});
 function rideFrame(){
@@ -838,6 +890,60 @@ function rideFrame(){
   if(nodes&&ac&&st.bike.type==='ev'){const t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(220+spd*16,t,.05);nodes.o2.frequency.setTargetAtTime(110+spd*8,t,.05);nodes.f.frequency.setTargetAtTime(2400,t,.05)}
   else if(nodes&&ac){const rpm=spd>0?1800+spd*95:1400,fq=rpm/60,t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(fq*2,t,.05);nodes.o2.frequency.setTargetAtTime(fq,t,.05);nodes.f.frequency.setTargetAtTime(300+rpm*.3,t,.05)}
 }
+/* ---------- speed camera / enforcement alerts (real GPS) ----------
+   cams.json rows: [lat, lon, limit, travel heading the camera enforces (-1 = both ways), type, address]
+   A point alerts only when it is ahead (bearing within ±35° of our course) and, if it has a direction, when we travel that way. */
+let CAMDB=[],camMeta=null;
+const CT={f:'固定測速',s:'區間測速',r:'科技執法路口',p:'警察出沒'};
+fetch('cams.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{CAMDB=j.rows||[];camMeta=j;camInfo()}).catch(()=>{$('#camInfo').textContent='測速資料載入失敗，連上網路後重新開啟 App'});
+function camInfo(){if(!camMeta)return;const n={f:0,s:0,r:0};CAMDB.forEach(c=>n[c[4]]=(n[c[4]]||0)+1);
+  $('#camInfo').textContent=`內建警政署與各縣市開放資料 ${CAMDB.length} 處：固定測速 ${n.f}、區間測速 ${n.s}、路口科技執法 ${n.r}（${camMeta.at} 整理）`}
+function repInfo(){const R=st.reports||[],n={f:0,r:0,p:0};R.forEach(x=>n[x.t]++);$('#repInfo').textContent=R.length?`你回報了 ${R.length} 個點：測速 ${n.f}、科技執法 ${n.r}、警察出沒 ${n.p}`:'還沒有回報點'}
+const brg=(a,b)=>{const y=Math.sin((b.lon-a.lon)*D2R)*Math.cos(b.lat*D2R),x=Math.cos(a.lat*D2R)*Math.sin(b.lat*D2R)-Math.sin(a.lat*D2R)*Math.cos(b.lat*D2R)*Math.cos((b.lon-a.lon)*D2R);return (Math.atan2(y,x)/D2R+360)%360};
+const adiff=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=1320;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.3)}catch(e){}}
+function say(text){beep();if(st.voice===false)return;try{const u=new SpeechSynthesisUtterance(text);u.lang='zh-TW';u.rate=1.05;speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),320)}catch(e){}}
+function unlockVoice(){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function camScan(pos,course){let best=null;
+  const test=(lat,lon,lim,dir,t,addr,id)=>{if(Math.abs(lat-pos.lat)>.012||Math.abs(lon-pos.lon)>.013)return;
+    const d=hav(pos,{lat,lon});if(d>1000||(best&&d>=best.d))return;
+    if(dir>=0&&adiff(course,dir)>60)return;
+    if(d>40&&adiff(brg(pos,{lat,lon}),course)>35)return;
+    best={id,lat,lon,lim,t,addr,d}};
+  for(let i=0;i<CAMDB.length;i++){const c=CAMDB[i];test(c[0],c[1],c[2],c[3],c[4],c[5],'g'+i)}
+  (st.reports||[]).forEach(r=>test(r.lat,r.lon,0,r.dir,r.t,'你回報的點','u'+r.at));
+  return best}
+const farOf=v=>v>70?800:500;
+function camPassed(c){if(!c.lim||!c.pass||Math.round(c.pass)<=c.lim)return;
+  run.viol++;gainXP(-40,`${CT[c.t]}超速（限速 ${c.lim}，時速 ${Math.round(c.pass)}）`);mood(-20);st.pet.fine=1;save();renderPet();toast(`通過${CT[c.t]}時超速！${st.pet.name}嚇到了：−40 經驗、心情 −20`)}
+function camUpdate(pos){if(!run||run.course==null||spd<8)return;
+  const c=camScan(pos,run.course),A=run.al||(run.al={});
+  if(run.cam&&(!c||c.id!==run.cam.id)){camPassed(run.cam);run.cam=null}
+  if(!c)return;
+  if(!run.cam)run.cam=Object.assign({pass:0},c);
+  const k=run.cam;k.d=c.d;k.at=performance.now();if(c.d<60)k.pass=Math.max(k.pass,spd);
+  const name=CT[c.t]+(c.lim?`，速限 ${c.lim}`:''),s=A[c.id]||0;
+  if(s<1&&c.d<=farOf(spd)){A[c.id]=1;say(`前方 ${Math.max(100,Math.round(c.d/100)*100)} 公尺，${name}`)}
+  else if(s<2&&c.d<=200){A[c.id]=2;say(c.lim&&spd>c.lim?`${CT[c.t]}，請減速，速限 ${c.lim}`:`即將通過${CT[c.t]}`)}}
+function camShow(now){const k=run&&run.cam;if(!k)return false;
+  const d=Math.max(0,k.d-spd/3.6*(now-k.at)/1000),far=farOf(spd);if(d>far)return false;
+  const box=$('#cam'),over=k.lim&&Math.round(spd)>k.lim,L=$('#camLim');
+  box.classList.add('on');box.classList.toggle('over',!!over);
+  L.textContent=k.lim||(k.t==='r'?'路口':k.t==='p'?'警':'照');L.classList.toggle('t',!k.lim);
+  $('#camT').textContent=`前方 ${Math.round(d/10)*10} m ${CT[k.t]}`;
+  $('#camS').textContent=`${k.addr}・${over?`超速！目前 ${Math.round(spd)} km/h，請減速`:k.lim?`目前 ${Math.round(spd)} km/h`:'注意車速與號誌'}`;
+  $('#camBar').style.width=Math.round((1-d/far)*100)+'%';return true}
+function voiceBtn(){const on=st.voice!==false;$('#voice').textContent=on?'開':'關';$('#voice').setAttribute('aria-pressed',on)}
+$('#voice').addEventListener('click',()=>{st.voice=st.voice===false;save();voiceBtn();if(st.voice!==false){unlockVoice();say('語音提醒已開啟')}});
+document.querySelector('.rep').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const p=run&&run.gps&&run.pos;
+  if(!p){toast('開始騎乘、定位成功後才能回報');return}
+  const t=b.dataset.r,r={lat:+p.lat.toFixed(5),lon:+p.lon.toFixed(5),t,dir:t==='p'||run.course==null?-1:Math.round(run.course),at:Date.now()};
+  st.reports=[r].concat(st.reports||[]).slice(0,500);save();repInfo();(run.al||(run.al={}))['u'+r.at]=2;toast(`已標記${CT[t]}，下次經過會提醒`)});
+/* iPhone "shake to undo" pops up on road vibration while a text field has edit history: drop focus and that history before riding */
+function clearUndo(){try{const a=document.activeElement;if(a&&a.blur)a.blur();
+  document.querySelectorAll('input:not([type=file]):not([type=checkbox]):not([type=radio]),textarea').forEach(el=>{const v=el.value;el.value='';el.value=v})}catch(e){}}
 function hav(a,b){const R=6371000,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function startGPS(){
   run={gps:true,t0:performance.now(),raf:0,viol:0,hit:new Set(),watch:null,prev:null,gspd:0,acc:0,fixT:0,overSince:0,flag:false};
@@ -846,6 +952,10 @@ function startGPS(){
     run.acc=c.accuracy;run.fixT=performance.now();
     let v=c.speed!=null&&c.speed>=0?c.speed*3.6:null;
     if(c.accuracy<=40){
+      run.pos=here;
+      if(!run.cp)run.cp=here;else if(hav(run.cp,here)>=15){run.cbrg=brg(run.cp,here);run.cp=here}
+      run.course=c.heading!=null&&c.heading>=0&&(c.speed||0)>2?c.heading:run.cbrg!=null?run.cbrg:null;
+      camUpdate(here);
       if(!run.prev)run.prev=here;
       else{const d=hav(run.prev,here),dt=(t-run.prev.t)/1000;
         if(dt>0&&d>Math.max(5,c.accuracy*0.5)){const vv=d/dt*3.6;if(vv<220){km+=d/1000;if(v==null)v=vv}run.prev=here}}
@@ -858,11 +968,11 @@ function startGPS(){
   const step=()=>{if(!run)return;const now=performance.now();
     simT=(now-run.t0)/1000;if(now-run.fixT>6000)run.gspd=0;
     spd+=(run.gspd-spd)*0.45;if(spd<.5)spd=0;maxS=Math.max(maxS,spd);
-    const lim=st.limit||60,box=$('#cam');
+    const lim=st.limit||60,box=$('#cam'),camOn=camShow(now);
     if(spd>lim+0.5){if(!run.overSince)run.overSince=now;
-      box.classList.add('on','over');$('#camLim').textContent=lim;$('#camT').textContent=`超過速限 ${lim} km/h`;$('#camS').textContent=`目前 ${Math.round(spd)} km/h，請減速`;
+      if(!camOn){box.classList.add('on','over');$('#camLim').textContent=lim;$('#camLim').classList.remove('t');$('#camBar').style.width='0';$('#camT').textContent=`超過速限 ${lim} km/h`;$('#camS').textContent=`目前 ${Math.round(spd)} km/h，請減速`}
       if(!run.flag&&now-run.overSince>5000){run.flag=true;run.viol++;gainXP(-40,`超速（設定 ${lim}，時速 ${Math.round(spd)}）`);mood(-20);st.pet.fine=1;save();renderPet();toast(`超速了！${st.pet.name}嚇到了：−40 經驗、心情 −20`)}}
-    else{run.overSince=0;if(spd<lim-5)run.flag=false;box.classList.remove('on','over')}
+    else{run.overSince=0;if(spd<lim-5)run.flag=false;if(!camOn)box.classList.remove('on','over')}
     rideFrame()};
   run.iv=setInterval(step,200);
 }
@@ -882,6 +992,7 @@ function stopRide(done){
 $('#go').addEventListener('click',()=>{
   if(run){stopRide(true);return}
   km=0;simT=0;maxS=0;spd=0;Object.assign(LN,{lean:0,maxL:0,maxR:0,tr:[],trT:0,hzT:0});$('#leanTrace').setAttribute('points','');
+  clearUndo();unlockVoice();
   if(mode==='gps'){const perm=leanPerm();startGPS();
     perm.then(ok=>{if(run&&run.gps){if(ok)leanStart();else $('#leanNote').textContent='沒有允許「動作與方向」，無法記錄傾角'}});return}
   $('#go').textContent='停車結束';
@@ -897,7 +1008,7 @@ $('#go').addEventListener('click',()=>{
     km+=spd*dt*4/3600;simT+=dt*4;maxS=Math.max(maxS,spd);
     rideFrame();
     const c=CAMS.find(c=>c.at>km&&c.at-km<0.3);const box=$('#cam');
-    if(c){const m=Math.round((c.at-km)*1000);box.classList.add('on');$('#camLim').textContent=c.lim;$('#camT').textContent=`前方 ${m} m ${c.t}`;
+    if(c){const m=Math.round((c.at-km)*1000);box.classList.add('on');$('#camLim').textContent=c.lim;$('#camLim').classList.remove('t');$('#camBar').style.width=Math.round((1-m/300)*100)+'%';$('#camT').textContent=`前方 ${m} m ${c.t}`;
       const over=Math.round(spd)>c.lim;box.classList.toggle('over',over);
       if(over&&!run.hit.has(c.at)&&c.at-km<0.1){run.hit.add(c.at);run.viol++;gainXP(-40,`測速點超速（限速 ${c.lim}，時速 ${Math.round(spd)}）`);mood(-20);st.pet.fine=1;save();renderPet();toast(`超速被拍！${st.pet.name}嚇到了：−40 經驗、心情 −20`)}$('#camS').textContent=over?`超速！目前 ${Math.round(spd)} km/h，請減速`:'目前時速在限速內'}
     else box.classList.remove('on');
@@ -1200,10 +1311,71 @@ $('#draw1').addEventListener('click',()=>draw(1));$('#draw10').addEventListener(
 function pseg(w){$('#segP').classList.toggle('on',w==='P');$('#segC').classList.toggle('on',w==='C');$('#paneP').hidden=w!=='P';$('#paneC').hidden=w!=='C'}
 $('#segP').addEventListener('click',()=>pseg('P'));$('#segC').addEventListener('click',()=>{pseg('C');renderCards()});
 
+/* ---------- account: Firebase Email / Google sign-in, whole app state backed up to riders/{uid} ----------
+   Conflict rule: the cloud copy wins only when it is newer than this phone's last sync; if this phone also has
+   unsynced changes, the rider chooses. Signing out keeps the local data. */
+const FBV='https://www.gstatic.com/firebasejs/11.0.2/';
+let fb=null,fbP=null,user=null,acMode='in',cloudT=0,syncing=false;
+function fbLoad(){const cfg=window.FB_CONFIG;if(!cfg||!cfg.apiKey)return Promise.resolve(null);
+  if(fbP)return fbP;
+  fbP=Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(FBV+f))).then(([A,U,F])=>{
+    const app=A.initializeApp(cfg),auth=U.getAuth(app);fb={U,F,auth,db:F.getFirestore(app)};
+    U.getRedirectResult(auth).catch(e=>acErr(acMsg(e.code)));
+    U.onAuthStateChanged(auth,u=>{const was=user&&user.uid;user=u;acRender();if(u&&u.uid!==was)cloudPull()});
+    return fb}).catch(()=>{fbP=null;return null});
+  return fbP}
+const acMsg=c=>({'auth/invalid-credential':'Email 或密碼不正確','auth/wrong-password':'Email 或密碼不正確','auth/user-not-found':'找不到這個帳號，請先註冊',
+  'auth/invalid-email':'Email 格式不正確','auth/email-already-in-use':'這個 Email 已經註冊過，請改用「登入」','auth/weak-password':'密碼至少要 6 個字',
+  'auth/too-many-requests':'嘗試太多次，請稍後再試','auth/network-request-failed':'網路連線失敗，請確認有網路',
+  'auth/popup-closed-by-user':'已取消 Google 登入','auth/cancelled-popup-request':'已取消 Google 登入',
+  'auth/unauthorized-domain':'這個網址還沒加進 Firebase 的授權網域'}[c]||'登入失敗，請再試一次'+(c?`（${c}）`:''));
+function acErr(m){$('#acErr').textContent=m||''}
+const hhmm=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+function acRender(){const on=!!(window.FB_CONFIG&&window.FB_CONFIG.apiKey);
+  $('#acOff').hidden=on;$('#acOutBox').hidden=!on||!!user;$('#acInBox').hidden=!user;$('#acH').textContent=user?'我的騎士帳號':acMode==='up'?'註冊騎士帳號':'登入騎士帳號';
+  document.querySelectorAll('#acSeg button').forEach(b=>b.classList.toggle('on',b.dataset.a===acMode));
+  $('#acGo').textContent=acMode==='up'?'註冊':'登入';$('#acPw').autocomplete=acMode==='up'?'new-password':'current-password';$('#acForgot').hidden=acMode==='up';
+  const sync=syncing?'備份中…':st.syncAt?`上次備份 ${hhmm(st.syncAt)}`+(st.dirtyAt>st.syncAt?'，有新的變更等待備份':''):'還沒備份過';
+  if(user){$('#acWho').textContent=user.email||user.displayName||'已登入';$('#acSync').textContent=sync}
+  $('#acState').textContent=user?(user.email||'已登入'):'尚未登入';
+  $('#acState2').textContent=user?sync:on?'登入後，資料會備份到雲端':'帳號功能尚未啟用';
+  $('#acOpen').textContent=user?'帳號':'登入／註冊'}
+function openAcct(){acErr('');acRender();$('#acct').classList.add('on');$('#acct').scrollTop=0;fbLoad().then(f=>{if(!f&&window.FB_CONFIG)acErr('無法連到登入服務，請確認有網路')})}
+$('#acOpen').addEventListener('click',openAcct);$('#obAcct').addEventListener('click',openAcct);
+$('#acClose').addEventListener('click',()=>$('#acct').classList.remove('on'));
+$('#acSeg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;acMode=b.dataset.a;acErr('');acRender()});
+$('#acGo').addEventListener('click',async()=>{const f=await fbLoad();if(!f){acErr('無法連到登入服務');return}
+  const em=$('#acEmail').value.trim(),pw=$('#acPw').value;
+  if(!/^\S+@\S+\.\S+$/.test(em)){acErr('請輸入正確的 Email');return}if(pw.length<6){acErr('密碼至少要 6 個字');return}
+  const b=$('#acGo');b.disabled=true;acErr('');
+  try{if(acMode==='up')await f.U.createUserWithEmailAndPassword(f.auth,em,pw);else await f.U.signInWithEmailAndPassword(f.auth,em,pw);
+    $('#acPw').value='';toast(acMode==='up'?'註冊完成，已登入':'已登入')}catch(e){acErr(acMsg(e.code))}finally{b.disabled=false}});
+$('#acGoogle').addEventListener('click',async()=>{const f=await fbLoad();if(!f){acErr('無法連到登入服務');return}acErr('');
+  const p=new f.U.GoogleAuthProvider();
+  try{await f.U.signInWithPopup(f.auth,p);toast('已用 Google 帳號登入')}
+  catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))try{await f.U.signInWithRedirect(f.auth,p)}catch(e2){acErr(acMsg(e2.code))}else acErr(acMsg(e.code))}});
+$('#acForgot').addEventListener('click',async()=>{const f=await fbLoad();const em=$('#acEmail').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(em)){acErr('先在上面填入你的 Email，再按忘記密碼');return}
+  try{await f.U.sendPasswordResetEmail(f.auth,em);acErr('');toast('已寄出重設密碼信，請到信箱收信')}catch(e){acErr(acMsg(e.code))}});
+$('#acOut').addEventListener('click',async()=>{if(fb){await cloudPush();await fb.U.signOut(fb.auth)}toast('已登出，這支手機的資料還在');acRender()});
+$('#acSyncNow').addEventListener('click',()=>cloudPush(true));
+function cloudSoon(){if(!user)return;clearTimeout(cloudT);cloudT=setTimeout(()=>cloudPush(),4000)}
+async function cloudPush(loud){if(!fb||!user)return;clearTimeout(cloudT);syncing=true;acRender();const at=Date.now();
+  try{await fb.F.setDoc(fb.F.doc(fb.db,'riders',user.uid),{data:JSON.stringify(st),at,v:2});st.syncAt=at;saveLocal();if(loud)toast('已備份到雲端')}
+  catch(e){if(loud)toast('備份失敗，有網路時會再試')}finally{syncing=false;acRender()}}
+async function cloudPull(){if(!fb||!user)return;
+  try{const snap=await fb.F.getDoc(fb.F.doc(fb.db,'riders',user.uid));
+    if(!snap.exists()){await cloudPush();return}
+    const c=snap.data(),local=st.syncAt||0,dirty=(st.dirtyAt||0)>local;
+    if(c.at<=local){if(dirty)await cloudPush();return}
+    if(dirty&&!confirm(`雲端有 ${hhmm(c.at)} 備份的資料，比這支手機新。\n\n按「確定」用雲端資料取代這支手機的資料；\n按「取消」保留這支手機的資料並上傳到雲端。`)){await cloudPush();return}
+    const data=JSON.parse(c.data);data.syncAt=c.at;data.dirtyAt=c.at;st=data;saveLocal();toast('已載入雲端資料');setTimeout(()=>location.reload(),700)}
+  catch(e){toast('讀取雲端資料失敗，稍後會再試')}}
+
 /* ---------- boot ---------- */
 renderCams();renderRain();renderMap();renderFuel();renderCare();renderChat();aiState();renderPet();renderCards();
 $('#rideSub').textContent=idleText();
-$('#lim').value=st.limit||60;setMode(mode);leanShow();renderLeanHist();
+$('#lim').value=st.limit||60;setMode(mode);leanShow();renderLeanHist();voiceBtn();repInfo();acRender();fbLoad();
 if(!st.user)openOb(1);
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 show(location.hash.slice(1)||'ride');
