@@ -1,0 +1,9 @@
+rules_version = '2';
+// 每位騎士的資料存在 riders/{登入帳號的 uid}，只有本人登入後可以讀寫，其他人一律不行。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /riders/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
