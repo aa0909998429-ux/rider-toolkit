@@ -339,6 +339,7 @@ label.f{font-size:13px;color:var(--mute)}
           <p id="leanNote">出發前讓車身打直，App 會自動歸零</p>
         </div>
         <div class="seg" id="modeSeg" style="margin-top:12px"><button data-m="gps">真實 GPS</button><button data-m="sim">模擬路線</button></div>
+        <div class="row" id="autoRow" style="margin-top:8px;flex-wrap:nowrap;justify-content:space-between"><span>打開 App 就自動開始騎乘</span><button id="autoRide" aria-pressed="true" style="min-width:5em">開</button></div>
         <div class="row" style="margin-top:8px">
           <button class="pri" id="go">開始騎乘</button>
           <button id="snd" aria-pressed="false">引擎聲：關</button>
@@ -989,12 +990,22 @@ function stopRide(done){
     save();renderCare();renderFuel();renderPet();renderCards();renderLeanHist();toast(up?up:msg)}
   spd=0;updSpd();$('#cam').classList.remove('on');$('#rideSub').textContent=idleText();
 }
-$('#go').addEventListener('click',()=>{
-  if(run){stopRide(true);return}
+$('#go').addEventListener('click',()=>{if(run){stopRide(true);return}beginRide(false)});
+/* auto: started by opening the app, not by a tap. iPhone allows GPS then, but voice, engine sound and the motion
+   sensor (lean angle) need a tap first, so the first touch anywhere turns those on. */
+function beginRide(auto){
   km=0;simT=0;maxS=0;spd=0;Object.assign(LN,{lean:0,maxL:0,maxR:0,tr:[],trT:0,hzT:0});$('#leanTrace').setAttribute('points','');
-  clearUndo();unlockVoice();
-  if(mode==='gps'){const perm=leanPerm();startGPS();
-    perm.then(ok=>{if(run&&run.gps){if(ok)leanStart();else $('#leanNote').textContent='沒有允許「動作與方向」，無法記錄傾角'}});return}
+  clearUndo();
+  const sensors=()=>{unlockVoice();const perm=leanPerm();
+    perm.then(ok=>{if(run&&run.gps){if(ok)leanStart();else $('#leanNote').textContent='沒有允許「動作與方向」，無法記錄傾角'}})};
+  if(mode==='gps'){
+    if(!auto){sensors();startGPS();return}
+    startGPS();if(!run)return;
+    $('#gpsNote').textContent='已自動開始騎乘。點一下螢幕，開啟語音提醒與傾角紀錄。';toast('已自動開始騎乘，點一下螢幕開啟語音提醒');
+    const first=()=>{removeEventListener('pointerdown',first,true);if(!run||!run.gps)return;sensors();wake(true);
+      if($('#gpsNote').textContent.startsWith('已自動'))$('#gpsNote').textContent='';if(st.voice!==false)say('語音提醒已開啟')};
+    addEventListener('pointerdown',first,true);return}
+  unlockVoice();
   $('#go').textContent='停車結束';
   run={t0:performance.now(),last:performance.now(),raf:0,viol:0,hit:new Set()};
   const total=PROFILE.reduce((s,p)=>s+p[0],0);
@@ -1015,7 +1026,14 @@ $('#go').addEventListener('click',()=>{
     renderCams();
     run.raf=requestAnimationFrame(step)};
   run.raf=requestAnimationFrame(step);
-});
+}
+function autoRideBtn(){const on=st.autoRide!==false;$('#autoRide').textContent=on?'開':'關';$('#autoRide').setAttribute('aria-pressed',on)}
+$('#autoRide').addEventListener('click',()=>{st.autoRide=st.autoRide===false;save();autoRideBtn();toast(st.autoRide!==false?'下次打開 App 會自動開始騎乘':'已關閉自動開始，要騎時按「開始騎乘」')});
+function autoRide(){if(st.autoRide===false||run||!st.user||mode!=='gps'||!canGPS||document.hidden||$('#ob').classList.contains('on'))return;
+  show('ride');beginRide(true)}
+/* coming back to the app after a while counts as opening it again */
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>60000)autoRide()});
 
 /* ---------- rain ---------- */
 const lvOf=p=>p<10?0:p<30?1:p<50?2:p<70?3:p<90?4:5;
@@ -1241,7 +1259,7 @@ function obRender(){
 }
 const setModel=m=>Object.assign(ob.b,{brand:m[0],model:m[1],type:m[2],cc:m[3],price:m[4]});
 $('#obN1').addEventListener('click',()=>{const n=$('#obNick').value.trim();if(!n){$('#obErr1').textContent='請輸入暱稱';return}ob.nick=n.slice(0,12);ob.step=2;obRender()});
-$('#obSkip').addEventListener('click',()=>{st.user={nick:'騎士'};save();closeOb();$('#rideSub').textContent=idleText();renderCards()});
+$('#obSkip').addEventListener('click',()=>{st.user={nick:'騎士'};save();closeOb();$('#rideSub').textContent=idleText();renderCards();autoRide()});
 $('#obBrand').addEventListener('change',e=>{const v=e.target.value;if(v==='其他'){Object.assign(ob.b,{brand:'其他',model:'',price:0})}else setModel(MODELS.find(m=>m[0]===v));obRender()});
 $('#obModel').addEventListener('change',e=>{const m=MODELS.find(m=>m[0]===ob.b.brand&&m[1]===e.target.value);if(m)setModel(m);obRender()});
 $('#obOther').addEventListener('input',e=>{ob.b.model=e.target.value.trim().slice(0,24)});
@@ -1273,6 +1291,7 @@ $('#obDone').addEventListener('click',()=>{
   try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){if(b.photo&&err&&err.name==='QuotaExceededError'){st.bike.photo='';save();toast('手機空間不足，照片沒存到，先用示意圖')}}
   closeOb();renderCare();renderFuel();renderCards();$('#rideSub').textContent=idleText();
   if(first)toast(`歡迎 ${st.user.nick}！${bikeName(b)} 已停進車庫，送你 3 張抽卡券`);else toast('車輛資料已更新');
+  if(first)setTimeout(autoRide,1800);
 });
 document.querySelectorAll('[data-ob]').forEach(x=>x.addEventListener('click',()=>{if(riding){toast('騎乘中已鎖定，停車後再操作');return}openOb(1)}));
 
@@ -1379,6 +1398,7 @@ $('#lim').value=st.limit||60;setMode(mode);leanShow();renderLeanHist();voiceBtn(
 if(!st.user)openOb(1);
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 show(location.hash.slice(1)||'ride');
+autoRideBtn();$('#autoRow').style.display=canGPS?'':'none';autoRide();
 }
 </script>
 </body>
