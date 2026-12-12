@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="騎士工具箱">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#b8132b">
+<meta name="theme-color" content="#0b0c0f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -23,15 +23,14 @@
    COLOUR tank red page field, charcoal cluster, white app ground; lime accent on the dial; sky blue only on the weather tab
    TYPE Saira Condensed for numbers and titles + Noto Sans TC for text
    LAYOUT laptop: intro left on red, phone right; phone: the app fills the screen with a bottom tab bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#17191d,#eceef1);--mute:light-dark(#5b6068,#a3a9b2);--red:light-dark(#b8132b,#c41f38);--page:light-dark(#b8132b,#5c0b17);--panel:light-dark(#f3f3f4,#1b1e23);--line:light-dark(#dcdde0,#2e323a);--go:light-dark(#2d7a10,#b6e64a);--warn:light-dark(#c2410c,#ff8f52);--sky:light-dark(#cfe3f3,#1c2b3a);--lime:#c8f03c;--dash:#15171b;--yel:#f2c230}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0b0c0f;--ink:#eef0f3;--mute:#99a0aa;--red:#e5384f;--page:#060708;--panel:#14161a;--line:#24272e;--go:#b6e64a;--warn:#ff8f52;--sky:#141e29;--lime:#c8f03c;--dash:#111317;--yel:#f2c230}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--page);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 .num,h1,h2,h3{font-family:"Saira Condensed","Noto Sans TC",sans-serif}
 .stage{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,72px);align-items:center;max-width:1240px;margin:0 auto;padding:24px max(5vw,16px)}
 .intro{color:#fff}
+body{background:radial-gradient(1200px 600px at 20% 10%,#2a0a12,transparent 60%),var(--page)}
 .intro h1{font-size:clamp(36px,4.6vw,52px);line-height:1.05;margin:0 0 12px}
 .intro p{margin:0 0 18px;max-width:30em;opacity:.92}
 .feat{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:30em}
@@ -69,10 +68,10 @@ label.f{font-size:13px;color:var(--mute)}
 .meter i{display:block;height:100%;border-radius:6px;background:var(--red)}
 .nw{white-space:nowrap;font-variant-numeric:tabular-nums}
 .x{min-height:34px;padding:0 10px;font-size:13px;color:var(--mute)}
-.toast{position:absolute;left:16px;right:16px;bottom:84px;background:var(--dash);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:5}
+.toast{position:absolute;left:16px;right:16px;bottom:84px;background:#1f2329;border:1px solid #30353d;color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:5}
 .toast.on{opacity:1;transform:none}
 /* ride */
-.dial{background:var(--dash);color:#fff;border-radius:24px;padding:10px 10px 14px}
+.dial{background:linear-gradient(180deg,#15181c,#0e1013);border:1px solid var(--line);color:#fff;border-radius:24px;padding:10px 10px 14px}
 .fig{position:relative;height:230px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
@@ -91,7 +90,7 @@ label.f{font-size:13px;color:var(--mute)}
 .camlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
 .camlist li{display:flex;justify-content:space-between;gap:8px}
 /* lean angle */
-.incl{background:var(--dash);color:#fff;border-radius:24px;padding:10px 12px 12px;margin-top:12px}
+.incl{background:linear-gradient(180deg,#15181c,#0e1013);border:1px solid var(--line);color:#fff;border-radius:24px;padding:10px 12px 12px;margin-top:12px}
 .incl .ih{display:flex;align-items:center;gap:8px}
 .incl .ih h3{margin:0;font-size:15px;color:#fff}
 .chip{font-size:12px;border:1px solid #3a3f48;border-radius:999px;padding:1px 8px;color:#a3a9b2;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -117,6 +116,62 @@ label.f{font-size:13px;color:var(--mute)}
 .lh li span{white-space:nowrap;font-variant-numeric:tabular-nums}
 .lbest{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px}
 .lbest b{font:700 22px "Saira Condensed",sans-serif;color:var(--red);margin-left:4px}
+/* simple ride screen: one big start button, settings folded away */
+.gobtn{display:block;width:100%;min-height:58px;margin-top:12px;border-radius:16px;font-size:19px;letter-spacing:.04em;box-shadow:0 8px 24px -12px var(--red)}
+.set summary{list-style:none;cursor:pointer;font:700 18px "Saira Condensed","Noto Sans TC",sans-serif;display:flex;justify-content:space-between;align-items:center;min-height:28px}
+.set summary::-webkit-details-marker{display:none}
+.set summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s;margin-right:4px}
+.set[open] summary::after{transform:rotate(-135deg)}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.opt>span:first-child,.opt>label{font-size:15px}
+.opt button{min-width:5em;flex:0 0 auto}
+.opt button[aria-pressed=true]{color:var(--lime);border-color:color-mix(in srgb,var(--lime) 45%,var(--line))}
+/* ride history rows open the replay */
+.lh li{display:block;padding:0;border-bottom:1px solid var(--line)}
+.lh .rd{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;padding:10px 2px}
+.lh .rd:focus-visible{outline:3px solid var(--lime);outline-offset:2px;border-radius:8px}
+.lh .rd b{font-weight:600}
+.lh .rd small{grid-column:1;color:var(--mute);font-size:13px}
+.lh .rd .go{grid-row:1/3;grid-column:2;align-self:center;color:var(--lime);font-size:13px;white-space:nowrap}
+.lh .rd .go.no{color:var(--mute)}
+/* replay sheet */
+.rp{position:absolute;inset:30px 0 0;background:var(--bg);z-index:6;overflow-y:auto;padding:6px 14px 24px;display:none}
+.rp.on{display:block}
+.rph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.rph b{flex:1;text-align:center;font:700 18px "Saira Condensed","Noto Sans TC",sans-serif}
+.rph .x{background:transparent}
+.rpmap{position:relative;height:300px;border-radius:18px;overflow:hidden;background:#0e1013;border:1px solid var(--line);touch-action:pan-y}
+.tiles{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.5)}
+.tiles img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#rpSvg{position:absolute;inset:0;width:100%;height:100%}
+#rpSvg polyline{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#rpSvg .cn circle{fill:#0b0c0f;stroke:var(--lime);stroke-width:2}
+#rpSvg .cn text{fill:var(--lime);font:700 11px "Saira Condensed",sans-serif;text-anchor:middle}
+#rpSvg .cn.on circle{fill:var(--lime)}#rpSvg .cn.on text{fill:#0b0c0f}
+#rpDot{fill:#fff;stroke:var(--red);stroke-width:3}
+.attr{position:absolute;right:6px;bottom:4px;font-size:10px;color:#8a919b;background:rgba(0,0,0,.45);padding:0 4px;border-radius:4px}
+.rpnow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;margin-top:10px}
+.rpnow b{display:block;font-size:34px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums}
+.rpnow span{font-size:12px;color:var(--mute)}
+.rpctl{display:grid;grid-template-columns:52px minmax(0,1fr) 60px;gap:10px;align-items:center;margin-top:8px}
+.rpctl .pri{padding:0;font-size:18px}
+.rpctl button{padding:0}
+.legend{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--mute);margin-top:4px;flex-wrap:wrap}
+.legend i{width:18px;height:5px;border-radius:3px;background:var(--c)}
+.rpsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.rpsum div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.rpsum b{display:block;font:700 22px/1.1 "Saira Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.rpsum span{font-size:12px;color:var(--mute)}
+.rph3{font-size:20px;margin:16px 0 6px}
+.corners{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.corners button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.corners button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.corners button.on{border-color:var(--lime)}
+.corners .n{grid-row:1/3;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--lime);color:var(--lime);font:700 14px "Saira Condensed",sans-serif}
+.corners .s{font-size:13px;color:var(--mute)}
+.corners .v{grid-row:1/3;grid-column:3;text-align:right;font:700 16px "Saira Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.corners .v em{font-style:normal;color:var(--lime);font-size:22px}
+.corners .tag{font-size:11px;color:#0b0c0f;background:var(--yel);border-radius:6px;padding:0 5px;margin-left:6px}
 /* rain */
 .sky{border-radius:24px;background:var(--sky);position:relative;overflow:hidden;transition:background .4s}
 .sky svg{display:block;width:100%;height:auto}
@@ -244,7 +299,7 @@ label.f{font-size:13px;color:var(--mute)}
 /* care */
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:12px;padding:3px;gap:3px;margin-bottom:6px}
 .seg button{border:0;background:none;min-height:40px}
-.seg button.on{background:var(--bg);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.seg button.on{background:#262a31;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .ci .meter{grid-column:1/-1}
 .chat{display:grid;gap:10px;margin:8px 0 12px}
@@ -338,41 +393,40 @@ label.f{font-size:13px;color:var(--mute)}
           <div class="tl"><span>上：右傾　下：左傾　虛線 30°／45°</span><span>最近 30 秒</span></div>
           <p id="leanNote">出發前讓車身打直，App 會自動歸零</p>
         </div>
-        <div class="seg" id="modeSeg" style="margin-top:12px"><button data-m="gps">真實 GPS</button><button data-m="sim">模擬路線</button></div>
-        <div class="row" id="autoRow" style="margin-top:8px;flex-wrap:nowrap;justify-content:space-between"><span>打開 App 就自動開始騎乘</span><button id="autoRide" aria-pressed="true" style="min-width:5em">開</button></div>
-        <div class="row" style="margin-top:8px">
-          <button class="pri" id="go">開始騎乘</button>
-          <button id="snd" aria-pressed="false">引擎聲：關</button>
-        </div>
+        <button class="pri gobtn" id="go">開始騎乘</button>
+        <p class="sub" id="gpsNote" style="margin:8px 2px 0"></p>
         <div id="simBox">
           <button id="brake" style="width:100%;margin-top:8px;touch-action:none;user-select:none;-webkit-user-select:none">按住減速（看到測速提醒時用）</button>
           <div class="card">
             <h3>路線上的測速照相</h3>
             <ul class="camlist" id="camList"></ul>
-            <p class="sub" style="margin:8px 0 0">模擬一段通勤路線，時間快轉 4 倍；測速點在正式版會改用警政署開放資料。</p>
+            <p class="sub" style="margin:8px 0 0">模擬一段山路，時間快轉 4 倍；結束後可以看軌跡回放與彎道分析。</p>
           </div>
         </div>
-        <div id="gpsBox" class="card">
-          <h3>速限提醒</h3>
-          <div class="row" style="flex-wrap:nowrap"><label for="lim" style="flex:0 0 auto">超過</label><input type="number" id="lim" min="20" max="130" step="5" style="max-width:5.5em"><span style="flex:1 1 auto">km/h 持續 5 秒算一次超速</span></div>
-          <p class="sub" style="margin:8px 0 0">把手機固定在車架上再出發，騎乘中其他分頁會鎖住。iPhone 鎖定螢幕後網頁 App 會停止定位，App 會盡量讓螢幕保持開啟。</p>
-          <p class="sub" id="gpsNote" style="margin:6px 0 0"></p>
-        </div>
         <div id="alertBox" class="card">
-          <h3>測速與科技執法提醒</h3>
-          <div class="row" style="flex-wrap:nowrap;justify-content:space-between"><span>語音提醒</span><button id="voice" aria-pressed="true" style="min-width:5em">開</button></div>
-          <p class="sub" id="camInfo" style="margin:6px 0 0;font-size:13px">載入測速資料中…</p>
-          <h3 style="margin-top:12px">一鍵回報（在目前位置標記）</h3>
-          <div class="rep"><button data-r="f">測速照相</button><button data-r="r">科技執法路口</button><button data-r="p">警察出沒</button></div>
+          <h3>一鍵回報</h3>
+          <div class="rep"><button data-r="f">測速照相</button><button data-r="r">科技執法</button><button data-r="p">警察出沒</button></div>
           <p class="sub" id="repInfo" style="margin:6px 0 0;font-size:13px"></p>
-          <p class="sub" style="margin:6px 0 0;font-size:13px">依行進方向，在前方 500 m（時速 70 以上 800 m）與 200 m 語音提醒；方向不同的測速點不會提醒。回報點目前只存在這支手機，登入後會備份到你的帳號。</p>
         </div>
         <div class="card">
-          <h3>傾角紀錄</h3>
+          <h3>騎乘紀錄</h3>
           <div id="leanBest" class="row" style="margin-bottom:6px"></div>
           <ul class="lh" id="leanHist"></ul>
-          <p class="sub" style="margin:8px 0 0;font-size:13px">手機需直立固定在車把上、螢幕朝向你。傾角由陀螺儀、加速度計與 GPS 速度估算，誤差約 ±5°；只記錄時速 15 km/h 以上的壓車。App 不會因為壓車角度給獎勵，請在安全範圍內騎乘。</p>
+          <p class="sub" style="margin:8px 0 0;font-size:13px">點一趟看軌跡回放和每個彎的彎速、壓車角度。軌跡只存在這支手機（最近 12 趟）。</p>
         </div>
+        <details class="card set">
+          <summary>騎乘設定</summary>
+          <div class="seg" id="modeSeg" style="margin-top:10px"><button data-m="gps">真實 GPS</button><button data-m="sim">模擬路線</button></div>
+          <div class="opt" id="autoRow"><span>打開 App 就自動開始騎乘</span><button id="autoRide" aria-pressed="true">開</button></div>
+          <div class="opt"><span>測速語音提醒</span><button id="voice" aria-pressed="true">開</button></div>
+          <div class="opt"><span>引擎聲</span><button id="snd" aria-pressed="false">關</button></div>
+          <div id="gpsBox">
+            <div class="opt"><label for="lim">超速提醒（持續 5 秒）</label><span class="row" style="flex:0 0 auto;gap:6px"><input type="number" id="lim" min="20" max="130" step="5" style="width:5.5em">km/h</span></div>
+          </div>
+          <p class="sub" id="camInfo" style="margin:10px 0 0;font-size:13px">載入測速資料中…</p>
+          <p class="sub" style="margin:6px 0 0;font-size:13px">依行進方向，在前方 500 m（時速 70 以上 800 m）與 200 m 語音提醒；方向不同的測速點不會提醒。回報點只存在這支手機，登入後會備份到你的帳號。</p>
+          <p class="sub" style="margin:6px 0 0;font-size:13px">把手機直立固定在車把上再出發，騎乘中其他分頁會鎖住。iPhone 鎖定螢幕後網頁 App 會停止定位，App 會盡量讓螢幕保持開啟。傾角由陀螺儀、加速度計與 GPS 速度估算，誤差約 ±5°。</p>
+        </details>
       </section>
 
       <section class="scr" id="s-rain">
@@ -543,6 +597,21 @@ label.f{font-size:13px;color:var(--mute)}
         <div class="card"><h3>紀錄</h3><ul class="log" id="petLog"></ul></div>
         </div>
       </section>
+    </div>
+    <div class="rp" id="rp" role="dialog" aria-modal="true" aria-labelledby="rpT">
+      <div class="rph"><button class="x" id="rpX" aria-label="返回">‹ 返回</button><b id="rpT">騎乘回放</b><button class="x" id="rpAll">全程</button></div>
+      <div class="rpmap" id="rpMap"><div class="tiles" id="rpTiles"></div><svg id="rpSvg" aria-label="騎乘軌跡，顏色代表時速"></svg><span class="attr">© OpenStreetMap 貢獻者</span></div>
+      <div class="rpnow">
+        <div><b class="num" id="rpV">0</b><span>km/h</span></div>
+        <div><b class="num" id="rpL">0°</b><span id="rpLd">傾角</span></div>
+        <div><b class="num" id="rpTm">0:00</b><span id="rpC">直線</span></div>
+      </div>
+      <div class="rpctl"><button class="pri" id="rpPlay" aria-label="播放">▶</button><input type="range" id="rpPos" min="0" max="100" step="1" aria-label="回放位置"><button id="rpRate">×8</button></div>
+      <div class="legend"><i style="--c:#5b6b80"></i>&lt;20<i style="--c:#3fb6c8"></i>40<i style="--c:#c8f03c"></i>60<i style="--c:#f2c230"></i>80<i style="--c:#ff8f3d"></i>100<i style="--c:#ff4d5e"></i>km/h</div>
+      <div class="rpsum" id="rpSum"></div>
+      <h3 class="rph3">彎道分析</h3>
+      <ul class="corners" id="rpCorners"></ul>
+      <p class="sub" style="font-size:12px;margin:10px 0 0">彎道由 GPS 軌跡的轉向速率判斷（時速 15 以上、轉 30° 以上）。半徑與橫向 G 是估算值，僅供參考。</p>
     </div>
     <div class="ob" id="acct" role="dialog" aria-label="騎士帳號">
       <h2 id="acH">登入騎士帳號</h2>
@@ -809,7 +878,7 @@ const bOn=e=>{if(!run)return;braking=true;brk.classList.add('pri');if(e.pointerI
 brk.addEventListener('pointerdown',bOn);brk.addEventListener('pointerup',bOff);brk.addEventListener('pointercancel',bOff);brk.addEventListener('lostpointercapture',bOff);
 brk.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();bOn(e)}});brk.addEventListener('keyup',bOff);
 brk.addEventListener('contextmenu',e=>e.preventDefault());
-$('#snd').addEventListener('click',()=>{sound=!sound;$('#snd').textContent='引擎聲：'+(sound?'開':'關');$('#snd').setAttribute('aria-pressed',sound);audio(sound)});
+$('#snd').addEventListener('click',()=>{sound=!sound;$('#snd').textContent=sound?'開':'關';$('#snd').setAttribute('aria-pressed',sound);audio(sound)});
 /* ---------- lean angle ----------
    Phone upright on the handlebar, screen facing the rider. Gyro roll rate (about the screen normal) is integrated,
    then pulled toward a reference: the gravity angle when slow (true static tilt), or atan(v·yawRate/g) when moving,
@@ -871,7 +940,7 @@ function leanShow(){const L=LN.lean,a=Math.round(Math.abs(L)),now=performance.no
 function renderLeanHist(){const R=st.rides||[];
   const bl=Math.max(0,...R.map(r=>r.l)),br=Math.max(0,...R.map(r=>r.r));
   $('#leanBest').innerHTML=R.length?`<span class="lbest">左最佳<b>${bl}°</b></span><span class="lbest">右最佳<b>${br}°</b></span>`:'';
-  $('#leanHist').innerHTML=R.length?R.slice(0,8).map(r=>`<li><span>${esc(r.d)}${r.sim?'（模擬）':''}・${r.km} km・最高 ${r.v} km/h</span><span>左 ${r.l}°</span><span>右 ${r.r}°</span></li>`).join(''):'<li><span class="sub" style="margin:0">還沒有紀錄，騎一趟就會出現</span></li>'}
+  $('#leanHist').innerHTML=R.length?R.slice(0,12).map((r,i)=>`<li><button class="rd" data-i="${i}"><b>${esc(r.d)}${r.sim?'（模擬）':''}・${r.km} km</b><span class="go${r.id?'':' no'}">${r.id?'回放 ›':'無軌跡'}</span><small>最高 ${r.v} km/h・壓車 左 ${r.l}°／右 ${r.r}°</small></button></li>`).join(''):'<li><span class="sub" style="margin:0;display:block;padding:8px 0">還沒有紀錄，騎一趟就會出現</span></li>'}
 $('#leanZero').addEventListener('click',()=>{LN.ref=null;LN.cal=null;LN.lean=0;LN.lastAcc=null;LN.af=null;leanShow();toast(LN.on?'已歸零，車身打直時為 0°':'出發後會自動校正，也可以騎乘中停車按歸零')});
 
 /* ride mode: real GPS when the page may use location, else the simulated route */
@@ -961,7 +1030,8 @@ function startGPS(){
       else{const d=hav(run.prev,here),dt=(t-run.prev.t)/1000;
         if(dt>0&&d>Math.max(5,c.accuracy*0.5)){const vv=d/dt*3.6;if(vv<220){km+=d/1000;if(v==null)v=vv}run.prev=here}}
     }
-    if(v!=null)run.gspd=v};
+    if(v!=null)run.gspd=v;
+    if(c.accuracy<=40)trkAdd(c.latitude,c.longitude,run.gspd,(performance.now()-run.t0)/1000)};
   const onErr=e=>{if(!run||!run.gps)return;
     if(e.code===1){$('#gpsNote').textContent='沒有定位權限：到 iPhone「設定 > 隱私權與安全性 > 定位服務」開啟 Safari 網站的定位，或先用模擬路線。';toast('沒有定位權限');stopRide(false)}
     else $('#gpsNote').textContent='GPS 訊號弱，移到開闊處會比較準。'};
@@ -979,7 +1049,7 @@ function startGPS(){
 }
 function stopRide(done){
   const viol=run?run.viol:0,wasGps=!!(run&&run.gps);leanStop();$('#leanHz').textContent='待命';$('#leanHz').classList.remove('ok');
-  if(done&&km>0.05){st.rides=[{d:mmdd(),km:+km.toFixed(1),l:Math.round(LN.maxL),r:Math.round(LN.maxR),v:Math.round(maxS),sim:!wasGps}].concat(st.rides||[]).slice(0,20)}
+  if(done&&km>0.05){st.rides=[{id:trkSave(),d:mmdd(),km:+km.toFixed(1),l:Math.round(LN.maxL),r:Math.round(LN.maxR),v:Math.round(maxS),sim:!wasGps}].concat(st.rides||[]).slice(0,20)}
   if(run){cancelAnimationFrame(run.raf);if(run.iv)clearInterval(run.iv);if(run.watch!=null)try{navigator.geolocation.clearWatch(run.watch)}catch(e){}run=null}
   wake(false);
   riding=false;$('#tabs').classList.remove('lock');$('#go').textContent=mode==='gps'?'開始騎乘':'開始模擬騎乘';
@@ -994,7 +1064,7 @@ $('#go').addEventListener('click',()=>{if(run){stopRide(true);return}beginRide(f
 /* auto: started by opening the app, not by a tap. iPhone allows GPS then, but voice, engine sound and the motion
    sensor (lean angle) need a tap first, so the first touch anywhere turns those on. */
 function beginRide(auto){
-  km=0;simT=0;maxS=0;spd=0;Object.assign(LN,{lean:0,maxL:0,maxR:0,tr:[],trT:0,hzT:0});$('#leanTrace').setAttribute('points','');
+  km=0;simT=0;maxS=0;spd=0;trkReset();Object.assign(LN,{lean:0,maxL:0,maxR:0,tr:[],trT:0,hzT:0});$('#leanTrace').setAttribute('points','');
   clearUndo();
   const sensors=()=>{unlockVoice();const perm=leanPerm();
     perm.then(ok=>{if(run&&run.gps){if(ok)leanStart();else $('#leanNote').textContent='沒有允許「動作與方向」，無法記錄傾角'}})};
@@ -1015,8 +1085,8 @@ function beginRide(auto){
     let acc=0,tgt=0;for(const p of PROFILE){acc+=p[0];if(el<acc){tgt=p[1];break}}
     if(braking)tgt=Math.round(tgt*0.68);
     spd+=(tgt-spd)*Math.min(1,dt*(tgt>spd?1.1:1.8));if(spd<.3)spd=0;
-    if(spd>=15){LN.lean=30*Math.sin(simT/7)*Math.min(1,spd/55);LN.maxR=Math.max(LN.maxR,LN.lean);LN.maxL=Math.max(LN.maxL,-LN.lean)}else LN.lean*=.9;
-    km+=spd*dt*4/3600;simT+=dt*4;maxS=Math.max(maxS,spd);
+    if(spd>=15){const w=Math.sin(simT/13);LN.lean=(w>0?32*Math.sqrt(w):0)*Math.sin(simT/3.2)*Math.min(1,spd/55);LN.maxR=Math.max(LN.maxR,LN.lean);LN.maxL=Math.max(LN.maxL,-LN.lean)}else LN.lean*=.9;
+    km+=spd*dt*4/3600;simT+=dt*4;maxS=Math.max(maxS,spd);trkSim(dt*4);
     rideFrame();
     const c=CAMS.find(c=>c.at>km&&c.at-km<0.3);const box=$('#cam');
     if(c){const m=Math.round((c.at-km)*1000);box.classList.add('on');$('#camLim').textContent=c.lim;$('#camLim').classList.remove('t');$('#camBar').style.width=Math.round((1-m/300)*100)+'%';$('#camT').textContent=`前方 ${m} m ${c.t}`;
@@ -1034,6 +1104,102 @@ function autoRide(){if(st.autoRide===false||run||!st.user||mode!=='gps'||!canGPS
 /* coming back to the app after a while counts as opening it again */
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>60000)autoRide()});
+
+/* ---------- track: one point a second while riding, kept on this phone only (too big for the cloud backup) ----------
+   point = [lat, lon, seconds since start, km/h, lean° (+ right, − left)] */
+const TKEY='rider-trk-v1';let TRK=null;
+function trkReset(){TRK={pts:[],last:-9,sim:{lat:25.1510,lon:121.5465,h:35}}}
+function trkAdd(lat,lon,v,t){if(!TRK||t-TRK.last<1)return;TRK.last=t;
+  TRK.pts.push([+lat.toFixed(5),+lon.toFixed(5),Math.round(t),Math.round(v||0),Math.round(LN.on||mode==='sim'?LN.lean:0)])}
+// simulated ride: steer from the lean angle (yaw rate = g·tan(lean)/v) so the demo track has real corners
+function trkSim(dts){if(!TRK)return;const s=TRK.sim,v=spd/3.6;
+  if(v>2)s.h=(s.h+9.81*Math.tan(LN.lean*D2R)/v*dts/D2R+360)%360;
+  s.lat+=v*dts*Math.cos(s.h*D2R)/111320;s.lon+=v*dts*Math.sin(s.h*D2R)/(111320*Math.cos(s.lat*D2R));
+  trkAdd(s.lat,s.lon,spd,simT)}
+function trkAll(){try{return JSON.parse(localStorage.getItem(TKEY)||'{}')}catch(e){return {}}}
+function trkSave(){if(!TRK||TRK.pts.length<10)return 0;let p=TRK.pts;
+  if(p.length>5000){const k=Math.ceil(p.length/5000);p=p.filter((x,i)=>i%k===0)}
+  const id=Date.now(),all=trkAll();all[id]=p;
+  let ids=Object.keys(all).sort();while(ids.length>12)delete all[ids.shift()];
+  for(;;){try{localStorage.setItem(TKEY,JSON.stringify(all));return id}
+    catch(e){ids=Object.keys(all).sort().filter(k=>k!=id);if(!ids.length)return 0;delete all[ids[0]]}}}
+
+/* ---------- corners: runs where the heading turns ≥ 6°/s at ≥ 15 km/h, kept if they turn ≥ 30° ---------- */
+function findCorners(p){const n=p.length,out=[];if(n<6)return out;
+  const H=p.map((q,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(n-1,i+1)],A={lat:a[0],lon:a[1]},B={lat:b[0],lon:b[1]};return hav(A,B)>4?brg(A,B):null});
+  const W=p.map((q,i)=>{const j=Math.min(n-1,i+1),k=Math.max(0,i-1),dt=p[j][2]-p[k][2];
+    return H[j]==null||H[k]==null||dt<=0?0:(((H[j]-H[k])%360+540)%360-180)/dt});   // yaw rate °/s, + = right
+  const hot=i=>Math.abs(W[i])>=6&&p[i][3]>=15;
+  for(let i=1;i<n-1;i++){if(!hot(i))continue;const s=Math.sign(W[i]);let j=i;
+    while(j+1<n-1&&((hot(j+1)&&Math.sign(W[j+1])===s)||(j+2<n-1&&hot(j+2)&&Math.sign(W[j+2])===s)))j++;
+    let turn=0;for(let k=i;k<=j;k++)turn+=W[k]*Math.max(1,p[Math.min(n-1,k+1)][2]-p[k][2]);
+    if(Math.abs(turn)>=30&&p[j][2]-p[i][2]>=2){
+      let ia=i,ig=i,lean=0;for(let k=i;k<=j;k++){if(p[k][3]<p[ia][3])ia=k;if(p[k][3]*Math.abs(W[k])>p[ig][3]*Math.abs(W[ig]))ig=k;lean=Math.max(lean,Math.abs(p[k][4]))}
+      const v=p[ig][3]/3.6,w=Math.max(Math.abs(W[ig]),1)*D2R,r=v/w;
+      out.push({i0:i,i1:j,ia,dir:s>0?'右':'左',turn:Math.round(Math.abs(turn)),ein:p[Math.max(0,i-2)][3],apex:p[ia][3],eout:p[Math.min(n-1,j+2)][3],
+        lean,r:Math.round(r),g:Math.round(v*v/r/9.81*10)/10,t0:p[i][2]})}
+    i=j}
+  return out}
+
+/* ---------- replay sheet: OpenStreetMap tiles (inverted to dark) + track coloured by speed ---------- */
+const TILE=256,SPDC=[[20,'#5b6b80'],[40,'#3fb6c8'],[60,'#c8f03c'],[80,'#f2c230'],[100,'#ff8f3d'],[1e9,'#ff4d5e']];
+const spdCol=v=>SPDC.find(c=>v<c[0])[1];
+const mx=(lon,z)=>(lon+180)/360*TILE*2**z;
+const my=(lat,z)=>{const s=Math.sin(lat*D2R);return (.5-Math.log((1+s)/(1-s))/(4*Math.PI))*TILE*2**z};
+let RP=null;
+function rpOpen(i){const r=(st.rides||[])[i];if(!r)return;
+  if(riding){toast('騎乘中無法回放，停車後再看');return}
+  const p=r.id?trkAll()[r.id]:null;
+  if(!p||p.length<6){toast('這趟沒有軌跡紀錄（更新前騎的，或距離太短）');return}
+  RP={r,p,cs:findCorners(p),t:0,playing:false,rate:8,raf:0,cur:-1};
+  $('#rpT').textContent=`${r.d} 騎乘回放${r.sim?'（模擬）':''}`;
+  $('#rpPos').max=p[p.length-1][2];$('#rpRate').textContent='×'+RP.rate;
+  const cs=RP.cs,fast=cs.reduce((a,c)=>!a||c.apex>a.apex?c:a,null),deep=cs.reduce((a,c)=>!a||c.lean>a.lean?c:a,null),dur=p[p.length-1][2];
+  const box=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  $('#rpSum').innerHTML=box(r.km+' km','距離')+box(fmtT(dur),'時間')+box(dur>0?Math.round(r.km/(dur/3600)):0,'平均 km/h')+box(r.v,'最高 km/h')+box(cs.length,'彎道')
+    +box(fast?fast.apex+' km/h':'—','最快彎速')+box(`${r.l}° / ${r.r}°`,'左／右最大壓車')+box(deep&&deep.lean?deep.lean+'°':'—','壓最深的彎')+box(cs.length?Math.max(...cs.map(c=>c.g))+' G':'—','最大橫向 G');
+  $('#rpCorners').innerHTML=cs.length?cs.map((c,k)=>`<li><button data-c="${k}"><span class="n">${k+1}</span>
+    <span>${c.dir}彎 ${c.turn}°${c===fast?'<span class="tag">最快</span>':''}${c===deep&&c.lean?'<span class="tag">最深</span>':''}</span>
+    <span class="s">半徑約 ${c.r} m・${c.g} G${c.lean?'・壓 '+c.lean+'°':''}</span>
+    <span class="v">${c.ein}→<em>${c.apex}</em>→${c.eout}<br><small class="s">入彎→彎心→出彎</small></span></button></li>`).join('')
+    :'<li class="sub">這趟沒有明顯的彎道（市區直路或速度太低）。</li>';
+  $('#rp').classList.add('on');$('#rp').scrollTop=0;
+  requestAnimationFrame(()=>rpFit(0,p.length-1))}
+function rpClose(){if(!RP)return;cancelAnimationFrame(RP.raf);RP=null;$('#rp').classList.remove('on')}
+function rpFit(a,b){const box=$('#rpMap'),Wd=box.clientWidth,Ht=box.clientHeight,p=RP.p.slice(Math.max(0,a),b+1);
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;p.forEach(q=>{const x=mx(q[1],0),y=my(q[0],0);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+  const z=Math.max(3,Math.min(17,Math.floor(Math.log2(Math.min((Wd-48)/Math.max(x1-x0,1e-9),(Ht-48)/Math.max(y1-y0,1e-9))))));
+  RP.view={z,cx:(x0+x1)/2*2**z,cy:(y0+y1)/2*2**z};rpDraw()}
+function rpDraw(){const {z,cx,cy}=RP.view,box=$('#rpMap'),Wd=box.clientWidth,Ht=box.clientHeight,ox=cx-Wd/2,oy=cy-Ht/2,N=2**z;
+  let h='';for(let tx=Math.floor(ox/TILE);tx<=Math.floor((ox+Wd)/TILE);tx++)for(let ty=Math.floor(oy/TILE);ty<=Math.floor((oy+Ht)/TILE);ty++){
+    if(ty<0||ty>=N)continue;const x=((tx%N)+N)%N;
+    h+=`<img src="https://tile.openstreetmap.org/${z}/${x}/${ty}.png" style="left:${Math.round(tx*TILE-ox)}px;top:${Math.round(ty*TILE-oy)}px" alt="" referrerpolicy="no-referrer">`}
+  $('#rpTiles').innerHTML=h;
+  const P=RP.P=RP.p.map(q=>[+(mx(q[1],z)-ox).toFixed(1),+(my(q[0],z)-oy).toFixed(1)]);
+  let svg='',cur=null,pts='';
+  P.forEach((q,i)=>{const c=spdCol(RP.p[i][3]);if(c!==cur){if(cur)svg+=`<polyline points="${pts}" stroke="${cur}"/>`;cur=c;pts=i?P[i-1].join(','):''}pts+=' '+q.join(',')});
+  if(cur)svg+=`<polyline points="${pts}" stroke="${cur}"/>`;
+  RP.cs.forEach((c,k)=>{const q=P[c.ia];svg+=`<g class="cn" data-c="${k}"><circle cx="${q[0]}" cy="${q[1]}" r="9"/><text x="${q[0]}" y="${q[1]+4}">${k+1}</text></g>`});
+  $('#rpSvg').setAttribute('viewBox',`0 0 ${Wd} ${Ht}`);$('#rpSvg').innerHTML=svg+'<circle id="rpDot" r="7" cx="-20" cy="-20"/>';RP.cur=-2;rpFrame()}
+function rpFrame(){const p=RP.p,t=RP.t;let lo=0,hi=p.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(p[m][2]<=t)lo=m;else hi=m-1}
+  const a=p[lo],b=p[Math.min(p.length-1,lo+1)],f=b[2]>a[2]?Math.min(1,(t-a[2])/(b[2]-a[2])):0,A=RP.P[lo],B=RP.P[Math.min(p.length-1,lo+1)];
+  const d=$('#rpDot');if(d){d.setAttribute('cx',A[0]+(B[0]-A[0])*f);d.setAttribute('cy',A[1]+(B[1]-A[1])*f)}
+  const v=Math.round(a[3]+(b[3]-a[3])*f),l=Math.round(a[4]+(b[4]-a[4])*f);
+  $('#rpV').textContent=v;$('#rpL').textContent=Math.abs(l)+'°';$('#rpLd').textContent=l>2?'右傾':l<-2?'左傾':'直立';$('#rpTm').textContent=fmtT(t);$('#rpPos').value=t;
+  const k=RP.cs.findIndex(c=>lo>=c.i0&&lo<=c.i1);$('#rpC').textContent=k<0?'直線':`第 ${k+1} 彎・${RP.cs[k].dir}彎`;
+  if(k!==RP.cur){RP.cur=k;document.querySelectorAll('#rpSvg .cn,#rpCorners button').forEach(e=>e.classList.toggle('on',+e.dataset.c===k))}}
+function rpPlay(on){RP.playing=on;$('#rpPlay').textContent=on?'❚❚':'▶';$('#rpPlay').setAttribute('aria-label',on?'暫停':'播放');cancelAnimationFrame(RP.raf);
+  if(!on)return;const end=RP.p[RP.p.length-1][2];if(RP.t>=end)RP.t=0;let last=performance.now();
+  const step=now=>{if(!RP||!RP.playing)return;RP.t=Math.min(end,RP.t+(now-last)/1000*RP.rate);last=now;rpFrame();
+    if(RP.t>=end){rpPlay(false);return}RP.raf=requestAnimationFrame(step)};RP.raf=requestAnimationFrame(step)}
+$('#rpX').addEventListener('click',rpClose);
+$('#rpAll').addEventListener('click',()=>RP&&rpFit(0,RP.p.length-1));
+$('#rpPlay').addEventListener('click',()=>RP&&rpPlay(!RP.playing));
+$('#rpRate').addEventListener('click',()=>{if(!RP)return;RP.rate=RP.rate>=32?4:RP.rate*2;$('#rpRate').textContent='×'+RP.rate});
+$('#rpPos').addEventListener('input',e=>{if(!RP)return;RP.t=+e.target.value;rpFrame()});
+$('#rpCorners').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!RP)return;const c=RP.cs[+b.dataset.c];
+  rpPlay(false);rpFit(c.i0-3,c.i1+3);const k=+b.dataset.c,prev=k?RP.cs[k-1].i1+1:0;RP.t=RP.p[Math.max(prev,c.i0-2)][2];rpFrame();$('#rp').scrollTo({top:0,behavior:'smooth'})});
+$('#leanHist').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)rpOpen(+b.dataset.i)});
 
 /* ---------- rain ---------- */
 const lvOf=p=>p<10?0:p<30?1:p<50?2:p<70?3:p<90?4:5;
