@@ -967,7 +967,7 @@ let CAMDB=[],camMeta=null;
 const CT={f:'固定測速',s:'區間測速',r:'科技執法路口',p:'警察出沒'};
 fetch('cams.json').then(r=>r.ok?r.json():Promise.reject()).then(j=>{CAMDB=j.rows||[];camMeta=j;camInfo()}).catch(()=>{$('#camInfo').textContent='測速資料載入失敗，連上網路後重新開啟 App'});
 function camInfo(){if(!camMeta)return;const n={f:0,s:0,r:0};CAMDB.forEach(c=>n[c[4]]=(n[c[4]]||0)+1);
-  $('#camInfo').textContent=`內建警政署開放資料 ${CAMDB.length} 處：固定測速 ${n.f}、區間測速 ${n.s}、闖紅燈 ${n.r}（${camMeta.at} 整理）`}
+  $('#camInfo').textContent=`內建警政署與各縣市開放資料 ${CAMDB.length} 處：固定測速 ${n.f}、區間測速 ${n.s}、路口科技執法 ${n.r}（${camMeta.at} 整理）`}
 function repInfo(){const R=st.reports||[],n={f:0,r:0,p:0};R.forEach(x=>n[x.t]++);$('#repInfo').textContent=R.length?`你回報了 ${R.length} 個點：測速 ${n.f}、科技執法 ${n.r}、警察出沒 ${n.p}`:'還沒有回報點'}
 const brg=(a,b)=>{const y=Math.sin((b.lon-a.lon)*D2R)*Math.cos(b.lat*D2R),x=Math.cos(a.lat*D2R)*Math.sin(b.lat*D2R)-Math.sin(a.lat*D2R)*Math.cos(b.lat*D2R)*Math.cos((b.lon-a.lon)*D2R);return (Math.atan2(y,x)/D2R+360)%360};
 const adiff=(a,b)=>Math.abs(((a-b)%360+540)%360-180);
