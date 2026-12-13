@@ -81,7 +81,9 @@ label.f{font-size:13px;color:var(--mute)}
 .cam.on{display:flex}
 .cam.over{background:#e0263f;color:#fff}
 .lim{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;border:6px solid #e0263f;display:grid;place-items:center;font:700 22px "Saira Condensed",sans-serif;color:#15171b}
-.cam b{display:block;font-size:17px}
+.cam b{display:block;font-size:22px;line-height:1.2}
+#camS{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.cam.over #camS{font-weight:800}
 .cam .lim.t{font:700 18px "Noto Sans TC",sans-serif}
 .cbar{display:block;height:6px;border-radius:3px;background:rgba(0,0,0,.18);margin-top:6px;overflow:hidden}
 .cbar i{display:block;height:100%;width:0;background:currentColor;border-radius:3px}
@@ -117,6 +119,7 @@ label.f{font-size:13px;color:var(--mute)}
 .lbest{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px}
 .lbest b{font:700 22px "Saira Condensed",sans-serif;color:var(--red);margin-left:4px}
 /* simple ride screen: one big start button, settings folded away */
+.riding .gobtn{position:sticky;bottom:10px;z-index:3}
 .gobtn{display:block;width:100%;min-height:58px;margin-top:12px;border-radius:16px;font-size:19px;letter-spacing:.04em;box-shadow:0 8px 24px -12px var(--red)}
 .set summary{list-style:none;cursor:pointer;font:700 18px "Saira Condensed","Noto Sans TC",sans-serif;display:flex;justify-content:space-between;align-items:center;min-height:28px}
 .set summary::-webkit-details-marker{display:none}
@@ -140,6 +143,18 @@ label.f{font-size:13px;color:var(--mute)}
 .rph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .rph b{flex:1;text-align:center;font:700 18px "Saira Condensed","Noto Sans TC",sans-serif}
 .rph .x{background:transparent}
+.rpseg{margin:0 0 8px}
+.rp3d{position:relative;height:min(56vh,440px);border-radius:18px;overflow:hidden;background:#151a1f;border:1px solid var(--line)}
+.rp3d[hidden],.rpmap[hidden]{display:none}
+#rpGL{position:absolute;inset:0}
+.rphud{position:absolute;left:10px;top:10px;display:flex;align-items:baseline;gap:4px;padding:6px 12px;border-radius:14px;background:rgba(8,9,11,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none;z-index:2}
+.rphud b{font-size:30px;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums}
+.rphud small{color:var(--mute);font-size:12px}
+.rphud span{margin-left:8px;font-size:13px;color:var(--ink)}
+.rpmsg{position:absolute;left:0;right:0;bottom:0;margin:0;padding:22px 12px 10px;font-size:13px;color:var(--ink);background:linear-gradient(transparent,rgba(0,0,0,.75));z-index:2}
+.rp3d .maplibregl-ctrl-attrib{font-size:10px;background:rgba(0,0,0,.5)!important;color:#ccd}
+.rp3d .maplibregl-ctrl-attrib a{color:#ccd}
+.rph .x{min-height:44px;min-width:56px}
 .rpmap{position:relative;height:300px;border-radius:18px;overflow:hidden;background:#0e1013;border:1px solid var(--line);touch-action:pan-y}
 .tiles{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.9) saturate(.5)}
 .tiles img{position:absolute;width:256px;height:256px;user-select:none;-webkit-user-drag:none;pointer-events:none}
@@ -298,7 +313,8 @@ label.f{font-size:13px;color:var(--mute)}
 .garage{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;align-items:center;margin-bottom:12px}
 /* care */
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-radius:12px;padding:3px;gap:3px;margin-bottom:6px}
-.seg button{border:0;background:none;min-height:40px}
+.seg button{border:0;background:none;min-height:44px}
+#leanZero{min-height:44px;min-width:56px}
 .seg button.on{background:#262a31;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .ci{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .ci .meter{grid-column:1/-1}
@@ -331,17 +347,17 @@ label.f{font-size:13px;color:var(--mute)}
 <div class="stage">
   <div class="intro">
     <h1>騎士 App 原型</h1>
-    <p>點右邊手機裡的分頁試用，或從下面直接跳過去。加到 iPhone 主畫面後，騎乘頁會用真實 GPS 測速；推播、電子發票為模擬資料。AI 顧問和拍收據辨識在 claude.ai 版本會真的回答。</p>
+    <p>點右邊手機裡的分頁試用，或從下面直接跳過去。加到 iPhone 主畫面後，騎乘頁會用真實 GPS 測速，每趟都能用 3D 實景回放；推播為示範。電子發票載具、AI 顧問、拍收據辨識即將推出。</p>
     <ul class="feat">
       <li><button data-ob="1"><b>註冊與我的車</b><span>選車種、品牌、車款，打造可換色、掛車牌的車模型</span></button></li>
-      <li><button data-go="ride"><b>騎乘儀表</b><span>GPS 時速、騎乘模式鎖定、測速照相提醒、自動累計里程</span></button></li>
+      <li><button data-go="ride"><b>騎乘儀表</b><span>GPS 時速、測速照相提醒、3D 實景回放與彎道分析</span></button></li>
       <li><button data-go="rain"><b>雨衣吉祥物</b><span>依通勤時段的降雨機率換裝，出門前推播提醒</span></button></li>
       <li><button data-go="map"><b>台灣打卡地圖</b><span>騎進鄉鎮才解鎖，368 鄉鎮、景點章與徽章</span></button></li>
-      <li><button data-go="fuel"><b>油耗記帳</b><span>同步電子發票載具、拍收據自動辨識</span></button></li>
+      <li><button data-go="fuel"><b>油耗記帳</b><span>記錄加油，算油耗與每公里花費</span></button></li>
       <li><button data-go="care"><b>保養與 AI 顧問</b><span>里程提醒，描述問題或拍照，給出能不能騎與下一步</span></button></li>
       <li><button data-go="pet"><b>騎士夥伴</b><span>騎越遠等級越高、解鎖配件；超速會扣經驗、心情變差</span></button></li>
     </ul>
-    <small>示範資料：模擬路線、地圖進度、發票皆為假資料；天氣為 Open-Meteo 真實預報。保養間隔與費用為常見速克達概略值，請以車主手冊與車行為準。</small>
+    <small>示範資料：選「略過，直接看示範資料」才會看到假的加油、地圖進度與發票；模擬騎乘走的是真實的陽金公路。天氣為 Open-Meteo 真實預報；3D 回放用國土測繪中心航照與 AWS 地形資料。保養間隔與費用為常見速克達概略值，請以車主手冊與車行為準。</small>
   </div>
 
   <div class="phone">
@@ -459,12 +475,11 @@ label.f{font-size:13px;color:var(--mute)}
           <div class="say" id="say"></div>
         </div>
         <div class="idx"><span>雨衣指數</span><span id="umb" class="row" style="flex:0 1 auto;gap:2px"></span><span class="pop" id="popV">60%</span></div>
-        <label class="f" for="popR">拖拉試試不同降雨機率</label>
-        <input type="range" id="popR" min="0" max="100" step="5">
         <div class="card">
           <h3 id="wxH">今天每小時降雨機率</h3>
           <div class="hours" id="hours"></div>
           <div class="hl" id="hl"></div>
+          <p class="sub" id="wxRange" hidden style="font-size:12px;margin:6px 0 0"></p>
           <div class="g2" style="margin-top:10px">
             <div><label class="f" for="t1">上班出門</label><input type="time" id="t1"></div>
             <div><label class="f" for="t2">下班出發</label><input type="time" id="t2"></div>
@@ -479,7 +494,7 @@ label.f{font-size:13px;color:var(--mute)}
 
       <section class="scr" id="s-map">
         <h2>台灣打卡地圖</h2>
-        <p class="sub">GPS 偵測到你騎進新的鄉鎮就自動解鎖。點縣市看進度。</p>
+        <p class="sub">騎過的鄉鎮會亮起來，蒐集全台 368 鄉鎮。點縣市看進度。</p>
         <div class="row" style="align-items:baseline"><span class="big" id="mTown">0</span><span id="mSub" style="flex:2 1 auto"></span></div>
         <div class="meter" style="margin-top:6px"><i id="mBar"></i></div>
         <div class="map"><svg id="tw" role="img" aria-label="台灣縣市打卡地圖"></svg></div>
@@ -489,11 +504,11 @@ label.f{font-size:13px;color:var(--mute)}
 
       <section class="scr" id="s-fuel">
         <h2>油耗記帳</h2>
-        <p class="sub">電子發票自動入帳，拍收據也能辨識。</p>
+        <p class="sub">記下每次加油，算出油耗與每公里花費。</p>
         <p class="card" id="evNote" hidden style="font-size:14px;margin:0 0 12px">你騎的是電動車：正式版這裡會改記充電費與換電資費方案，原型先沿用油耗畫面。</p>
         <div class="kpi" id="kpi"></div>
         <div class="row" style="margin-top:12px">
-          <button class="pri" id="sync">同步電子發票載具</button>
+          <button class="pri" id="sync">電子發票載具（即將推出）</button>
           <label class="btn" id="ocrBtn">拍收據辨識<input type="file" accept="image/*" id="ocr"></label>
         </div>
         <p class="sub" id="ocrMsg" style="margin:8px 0 0"></p>
@@ -600,7 +615,9 @@ label.f{font-size:13px;color:var(--mute)}
     </div>
     <div class="rp" id="rp" role="dialog" aria-modal="true" aria-labelledby="rpT">
       <div class="rph"><button class="x" id="rpX" aria-label="返回">‹ 返回</button><b id="rpT">騎乘回放</b><button class="x" id="rpAll">全程</button></div>
-      <div class="rpmap" id="rpMap"><div class="tiles" id="rpTiles"></div><svg id="rpSvg" aria-label="騎乘軌跡，顏色代表時速"></svg><span class="attr">© OpenStreetMap 貢獻者</span></div>
+      <div class="seg rpseg" id="rpView"><button data-v="3d" class="on" aria-pressed="true">3D 實景</button><button data-v="2d" aria-pressed="false">平面地圖</button></div>
+      <div class="rp3d" id="rp3d"><div id="rpGL"></div><div class="rphud" aria-hidden="true"><b id="rpHv">0</b><small>km/h</small><span id="rpHc"></span></div><p class="rpmsg" id="rp3dMsg" hidden></p></div>
+      <div class="rpmap" id="rpMap" hidden><div class="tiles" id="rpTiles"></div><svg id="rpSvg" aria-label="騎乘軌跡，顏色代表時速"></svg><span class="attr">© OpenStreetMap 貢獻者</span></div>
       <div class="rpnow">
         <div><b class="num" id="rpV">0</b><span>km/h</span></div>
         <div><b class="num" id="rpL">0°</b><span id="rpLd">傾角</span></div>
@@ -637,7 +654,7 @@ label.f{font-size:13px;color:var(--mute)}
     <div class="ob" id="ob" role="dialog" aria-label="註冊騎士帳號">
       <div class="steps"><i></i><i></i><i></i></div>
       <div class="obp" id="ob1">
-        <h2>建立騎士帳號</h2>
+        <h2>認識一下你</h2>
         <p class="sub">先認識一下你，再來看看你的車。</p>
         <div class="fld"><label class="f" for="obNick">暱稱</label><input type="text" id="obNick" maxlength="12" placeholder="例如：阿騎"></div>
         <p class="sub" style="margin-top:10px;font-size:13px">先用暱稱開始也可以，之後到「保養」頁登入就會把資料備份到雲端。</p>
@@ -713,7 +730,6 @@ const COUNTIES=[
  ['澎湖','澎湖縣',6,0.3,5,'跨海大橋'],['金門','金門縣',6,0.3,3,'莒光樓'],['連江','連江縣',4,0.3,1,'北海坑道']];
 const ISL=['澎湖','金門','連江'];
 const BADGES=[['北台灣制霸','北',['臺北','新北','基隆','桃園']],['東海岸','東',['宜蘭','花蓮','臺東']],['離島達人','島',ISL],['本島環島','環',COUNTIES.map(c=>c[0]).filter(n=>!ISL.includes(n))]];
-const PROFILE=[[3,0],[9,48],[6,54],[5,28],[3,0],[8,58],[9,63],[6,44],[5,0]];
 const CAMS=[{at:.55,lim:50,t:'固定測速'},{at:1.3,lim:60,t:'固定測速'},{at:2.05,lim:50,t:'區間測速終點'}];
 let HOURS=[20,30,30,20,20,30,40,50,60,70,80,70,60,40,30,20];   // 06:00–21:00 rain chance; replaced by the real forecast (wxApply)
 const INVOICES=[['台灣中油 大安站',4.62,30.1],['台塑石油 信義站',5.08,30.0],['全國加油站 復興站',4.85,29.9]];
@@ -723,9 +739,9 @@ const DEMO=[{r:'user',t:'儀表板黃色引擎燈一直亮，但騎起來正常'
 const TYPES=[['scooter','速克達'],['manual','檔車'],['sport','重機'],['ev','電動車']];
 /* [brand, model, type, cc, approx. Taiwan list price NT$] from public price reports, Dec 2026 */
 const MODELS=[
-  ['光陽','Laddi 115','scooter',115,53000],['光陽','GP 125','scooter',125,59000],['光陽','K1 125','scooter',125,77800],['光陽','RTS R 165','scooter',165,114500],
-  ['三陽','迪爵 125','scooter',125,70000],['三陽','CLBCU 125','scooter',125,84000],
-  ['山葉','RS NEO 125','scooter',125,77000],['山葉','BWS 125','scooter',125,94000],['山葉','AUGUR 155','scooter',155,111000],
+  ['光陽','Laddi 115','scooter',115,53000],['光陽','GP 125','scooter',125,59000],['光陽','K1 125','scooter',125,77800],['光陽','雷霆 S 125','scooter',125,87000],['光陽','RTS R 165','scooter',165,114500],
+  ['三陽','迪爵 125','scooter',125,70000],['三陽','CLBCU 125','scooter',125,84000],['三陽','JET SL 125','scooter',125,92000],['三陽','DRG 158','scooter',158,112000],
+  ['山葉','Limi 125','scooter',125,62000],['山葉','JOG 125','scooter',125,63000],['山葉','新勁戰 125','scooter',125,92000],['山葉','RS NEO 125','scooter',125,77000],['山葉','BWS 125','scooter',125,94000],['山葉','AUGUR 155','scooter',155,111000],
   ['Gogoro','Viva Mix','ev',0,63980],['Gogoro','SuperSport','ev',0,89980],['Gogoro','Pulse','ev',0,109980],
   ['Suzuki','GSX-8T','manual',776,418000],['Suzuki','GSX-8TT','sport',776,438000],
   ['Kawasaki','Z900','manual',948,456000],['Honda','CB1000F','manual',999,508000],
@@ -861,7 +877,7 @@ function drawSpd(){
 }
 function arc(a,b,rr){const p=geo?geo.pt:null;if(!p)return'';const [x1,y1]=p(a,rr),[x2,y2]=p(b,rr);return `M${x1} ${y1}A${rr} ${rr} 0 ${(b-a)/120*240>180?1:0} 1 ${x2} ${y2}`}
 function updSpd(){if(!geo)return;const va=$('#va');if(!va)return;
-  va.setAttribute('d',spd>0.5?arc(0,Math.min(spd,120),geo.r):'');$('#vt').textContent=Math.round(spd);
+  va.setAttribute('d',spd>0.5?arc(0,Math.min(spd,120),geo.r):'');va.style.stroke=$('#cam').classList.contains('over')?'var(--red)':'';$('#vt').textContent=Math.round(spd);
   $('#gps').textContent=!run?'GPS 待命':!run.gps?'GPS ±3 m（模擬）':run.acc?`GPS ±${Math.round(run.acc)} m`:'定位中…'}
 const spdRO=new ResizeObserver(drawSpd);spdRO.observe($('#spdBox'));
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -955,6 +971,7 @@ $('#lim').addEventListener('change',e=>{const v=Math.round(+e.target.value);if(v
 function rideFrame(){
   $('#sKm').textContent=km.toFixed(2);$('#sT').textContent=fmtT(simT);$('#sAvg').textContent=simT>1?Math.round(km/(simT/3600)):0;$('#sMax').textContent=Math.round(maxS);
   const lock=spd>10;if(lock!==riding){riding=lock;$('#tabs').classList.toggle('lock',lock)}
+  $('#s-ride').classList.toggle('riding',!!run);
   $('#rideSub').textContent=lock?'騎乘模式：其他功能已鎖定，請專心騎車':run&&run.gps?'低速或停等中，定位持續記錄':'低速或停等中';
   updSpd();leanShow();
   if(nodes&&ac&&st.bike.type==='ev'){const t=ac.currentTime;nodes.o1.frequency.setTargetAtTime(220+spd*16,t,.05);nodes.o2.frequency.setTargetAtTime(110+spd*8,t,.05);nodes.f.frequency.setTargetAtTime(2400,t,.05)}
@@ -1002,8 +1019,8 @@ function camShow(now){const k=run&&run.cam;if(!k)return false;
   const box=$('#cam'),over=k.lim&&Math.round(spd)>k.lim,L=$('#camLim');
   box.classList.add('on');box.classList.toggle('over',!!over);
   L.textContent=k.lim||(k.t==='r'?'路口':k.t==='p'?'警':'照');L.classList.toggle('t',!k.lim);
-  $('#camT').textContent=`前方 ${Math.round(d/10)*10} m ${CT[k.t]}`;
-  $('#camS').textContent=`${k.addr}・${over?`超速！目前 ${Math.round(spd)} km/h，請減速`:k.lim?`目前 ${Math.round(spd)} km/h`:'注意車速與號誌'}`;
+  $('#camT').textContent=`${Math.round(d/10)*10} m・${CT[k.t]}`;
+  $('#camS').textContent=over?`超速 ${Math.round(spd)}，減速！`:k.addr;
   $('#camBar').style.width=Math.round((1-d/far)*100)+'%';return true}
 function voiceBtn(){const on=st.voice!==false;$('#voice').textContent=on?'開':'關';$('#voice').setAttribute('aria-pressed',on)}
 $('#voice').addEventListener('click',()=>{st.voice=st.voice===false;save();voiceBtn();if(st.voice!==false){unlockVoice();say('語音提醒已開啟')}});
@@ -1033,16 +1050,18 @@ function startGPS(){
     if(v!=null)run.gspd=v;
     if(c.accuracy<=40)trkAdd(c.latitude,c.longitude,run.gspd,(performance.now()-run.t0)/1000)};
   const onErr=e=>{if(!run||!run.gps)return;
-    if(e.code===1){$('#gpsNote').textContent='沒有定位權限：到 iPhone「設定 > 隱私權與安全性 > 定位服務」開啟 Safari 網站的定位，或先用模擬路線。';toast('沒有定位權限');stopRide(false)}
+    if(e.code===1){$('#gpsNote').textContent=/iPhone|iPad|iPod/.test(navigator.userAgent)?'沒有定位權限：到 iPhone「設定 > 隱私權與安全性 > 定位服務」開啟 Safari 網站的定位，或先用模擬路線。':'沒有定位權限：在瀏覽器網址列的網站設定裡允許「位置」，或先用模擬路線。';toast('沒有定位權限');stopRide(false)}
     else $('#gpsNote').textContent='GPS 訊號弱，移到開闊處會比較準。'};
   try{run.watch=navigator.geolocation.watchPosition(onPos,onErr,{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){toast('無法啟動定位');stopRide(false);return}
   const step=()=>{if(!run)return;const now=performance.now();
     simT=(now-run.t0)/1000;if(now-run.fixT>6000)run.gspd=0;
+    if(spd>=5||!run.still)run.still=now;
+    if(now-run.still>600000){stopRide(true);toast('停超過 10 分鐘，這趟已自動結束並存好');return}
     spd+=(run.gspd-spd)*0.45;if(spd<.5)spd=0;maxS=Math.max(maxS,spd);
     const lim=st.limit||60,box=$('#cam'),camOn=camShow(now);
     if(spd>lim+0.5){if(!run.overSince)run.overSince=now;
       if(!camOn){box.classList.add('on','over');$('#camLim').textContent=lim;$('#camLim').classList.remove('t');$('#camBar').style.width='0';$('#camT').textContent=`超過速限 ${lim} km/h`;$('#camS').textContent=`目前 ${Math.round(spd)} km/h，請減速`}
-      if(!run.flag&&now-run.overSince>5000){run.flag=true;run.viol++;gainXP(-40,`超速（設定 ${lim}，時速 ${Math.round(spd)}）`);mood(-20);st.pet.fine=1;save();renderPet();toast(`超速了！${st.pet.name}嚇到了：−40 經驗、心情 −20`)}}
+      if(!run.flag&&spd>lim+10&&now-run.overSince>5000){run.flag=true;run.viol++;gainXP(-40,`超速（設定 ${lim}，時速 ${Math.round(spd)}）`);mood(-20);st.pet.fine=1;save();renderPet();toast(`超速了！${st.pet.name}嚇到了：−40 經驗、心情 −20`)}}
     else{run.overSince=0;if(spd<lim-5)run.flag=false;if(!camOn)box.classList.remove('on','over')}
     rideFrame()};
   run.iv=setInterval(step,200);
@@ -1052,8 +1071,9 @@ function stopRide(done){
   if(done&&km>0.05){st.rides=[{id:trkSave(),d:mmdd(),km:+km.toFixed(1),l:Math.round(LN.maxL),r:Math.round(LN.maxR),v:Math.round(maxS),sim:!wasGps}].concat(st.rides||[]).slice(0,20)}
   if(run){cancelAnimationFrame(run.raf);if(run.iv)clearInterval(run.iv);if(run.watch!=null)try{navigator.geolocation.clearWatch(run.watch)}catch(e){}run=null}
   wake(false);
-  riding=false;$('#tabs').classList.remove('lock');$('#go').textContent=mode==='gps'?'開始騎乘':'開始模擬騎乘';
-  if(done&&km>0.05){st.odo=Math.round(st.odo+km);
+  riding=false;$('#tabs').classList.remove('lock');$('#s-ride').classList.remove('riding');$('#go').textContent=mode==='gps'?'開始騎乘':'開始模擬騎乘';
+  if(done&&km>0.05&&!wasGps){save();renderLeanHist();toast(`模擬騎乘 ${km.toFixed(1)} km 已存進騎乘紀錄，點一下就能回放。模擬不計入里程與夥伴經驗`)}
+  else if(done&&km>0.05){st.odoF=(st.odoF||0)+km;const whole=Math.floor(st.odoF);st.odo+=whole;st.odoF=+(st.odoF-whole).toFixed(3);
     let up=gainXP(Math.round(km*20),'騎乘 '+km.toFixed(1)+' km'),msg=`+${km.toFixed(1)} km 已加入里程。${st.pet.name} +${Math.round(km*20)} 經驗`;
     if(!viol){up=gainXP(30,'整趟無超速獎勵')||up;mood(10);st.pet.fine=0;st.tix++;msg+='，無超速再 +30 與 1 張抽卡券'}else msg+=`，但超速 ${viol} 次`;
     msg+=`。壓車 左 ${Math.round(LN.maxL)}°／右 ${Math.round(LN.maxR)}°`;
@@ -1078,20 +1098,23 @@ function beginRide(auto){
   unlockVoice();
   $('#go').textContent='停車結束';
   run={t0:performance.now(),last:performance.now(),raf:0,viol:0,hit:new Set()};
-  const total=PROFILE.reduce((s,p)=>s+p[0],0);
+  const R=simRoute(),SF=6;run.s=0;$('#gpsNote').textContent='';
   const step=now=>{
     if(!run)return;const dt=Math.min((now-run.last)/1000,.1);run.last=now;const el=(now-run.t0)/1000;
-    if(el>=total){stopRide(true);return}
-    let acc=0,tgt=0;for(const p of PROFILE){acc+=p[0];if(el<acc){tgt=p[1];break}}
-    if(braking)tgt=Math.round(tgt*0.68);
-    spd+=(tgt-spd)*Math.min(1,dt*(tgt>spd?1.1:1.8));if(spd<.3)spd=0;
-    if(spd>=15){const w=Math.sin(simT/13);LN.lean=(w>0?32*Math.sqrt(w):0)*Math.sin(simT/3.2)*Math.min(1,spd/55);LN.maxR=Math.max(LN.maxR,LN.lean);LN.maxL=Math.max(LN.maxL,-LN.lean)}else LN.lean*=.9;
-    km+=spd*dt*4/3600;simT+=dt*4;maxS=Math.max(maxS,spd);trkSim(dt*4);
+    if(run.s>=R.len-3){stopRide(true);return}
+    const i=Math.min(R.P.length-2,Math.floor(run.s/R.ST)),f=run.s/R.ST-i;
+    let tgt=R.V[i]+(R.V[i+1]-R.V[i])*f;if(braking)tgt*=.68;
+    spd+=(tgt-spd)*Math.min(1,dt*SF*1.2);
+    run.s=Math.min(R.len,run.s+spd/3.6*dt*SF);
+    const tl=Math.max(-45,Math.min(45,Math.atan((spd/3.6)**2*R.K[i]/9.81)/D2R));
+    LN.lean+=(tl-LN.lean)*Math.min(1,dt*SF*1.5);LN.maxR=Math.max(LN.maxR,LN.lean);LN.maxL=Math.max(LN.maxL,-LN.lean);
+    km=run.s/1000;simT+=dt*SF;maxS=Math.max(maxS,spd);
+    const A=R.P[i],B=R.P[i+1];trkAdd(A.lat+(B.lat-A.lat)*f,A.lon+(B.lon-A.lon)*f,spd,simT);
     rideFrame();
     const c=CAMS.find(c=>c.at>km&&c.at-km<0.3);const box=$('#cam');
     if(c){const m=Math.round((c.at-km)*1000);box.classList.add('on');$('#camLim').textContent=c.lim;$('#camLim').classList.remove('t');$('#camBar').style.width=Math.round((1-m/300)*100)+'%';$('#camT').textContent=`前方 ${m} m ${c.t}`;
       const over=Math.round(spd)>c.lim;box.classList.toggle('over',over);
-      if(over&&!run.hit.has(c.at)&&c.at-km<0.1){run.hit.add(c.at);run.viol++;gainXP(-40,`測速點超速（限速 ${c.lim}，時速 ${Math.round(spd)}）`);mood(-20);st.pet.fine=1;save();renderPet();toast(`超速被拍！${st.pet.name}嚇到了：−40 經驗、心情 −20`)}$('#camS').textContent=over?`超速！目前 ${Math.round(spd)} km/h，請減速`:'目前時速在限速內'}
+      if(over&&!run.hit.has(c.at)&&c.at-km<0.1){run.hit.add(c.at);run.viol++;toast(`模擬：這裡超速會被拍（限速 ${c.lim}）。真實騎乘才會影響${st.pet.name}`)}$('#camS').textContent=over?`超速！目前 ${Math.round(spd)} km/h，請減速`:'目前時速在限速內'}
     else box.classList.remove('on');
     renderCams();
     run.raf=requestAnimationFrame(step)};
@@ -1103,19 +1126,32 @@ function autoRide(){if(st.autoRide===false||run||!st.user||mode!=='gps'||!canGPS
   show('ride');beginRide(true)}
 /* coming back to the app after a while counts as opening it again */
 let hiddenAt=0;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>60000)autoRide()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}if(hiddenAt&&Date.now()-hiddenAt>60000&&$('#s-ride').classList.contains('on'))autoRide()});
+
+/* ---------- simulated ride: a real 6 km stretch of 陽金公路 (台2甲, 竹子湖 → 馬槽), road shape from OpenStreetMap.
+   Speed comes from each bend's radius (about 0.4 G, at most 60 km/h, braking 3 m/s², accelerating 1.6 m/s²) and the
+   lean angle from speed and radius, so the replay and corner analysis see real corners. ---------- */
+const SIMRT='2517912,12156926,11,6,10,4,7,0,10,-1,35,-3,13,-1,17,5,18,11,43,33,12,8,33,10,13,7,11,7,11,13,4,13,2,14,3,11,9,15,8,6,17,11,68,36,12,9,10,11,9,10,6,9,3,5,3,5,1,4,1,6,-1,5,-1,5,-4,5,-4,3,-7,5,-13,15,-3,8,-2,10,-1,46,-2,12,-6,10,-6,9,-12,6,-10,4,-28,-1,-19,-3,-7,0,-7,0,-4,0,-5,2,-4,3,-3,4,-3,4,-2,6,0,8,1,5,4,7,6,5,9,2,10,0,18,-7,24,-5,28,-7,11,-4,12,-7,9,-9,3,-5,4,-7,8,-55,7,-16,9,-8,10,-6,45,-17,7,-7,15,-23,8,-6,6,-2,7,2,4,4,5,9,0,11,-7,11,-7,5,-11,7,-49,21,-11,4,-4,7,-2,8,-2,10,1,44,-1,14,-4,12,-13,29,-19,31,-39,49,-8,6,-8,4,-10,1,-37,0,-12,4,-7,7,-4,6,-6,16,-1,12,2,10,7,9,8,5,9,3,8,-2,9,-7,12,-22,10,-14,9,-7,11,-5,31,-9,28,-17,15,-8,23,-7,11,-5,7,-4,5,-7,3,-9,3,-23,1,-40,2,-8,3,-7,5,-6,8,-2,8,1,7,3,3,5,1,7,-1,6,-7,12,-8,12,-6,13,-1,10,-2,22,-1,10,-4,9,-6,6,-17,17,-46,34,-38,26,-8,9,-7,8,-28,49,-8,13,-6,7,-9,4,-13,2,-20,-1,-14,-5,-13,-8,-24,-23,-5,-2,-6,-2,-34,0,-11,-2,-7,-4,-6,-7,-21,-47,-5,-7,-5,-6,0,0,-12,-2,-9,-3,-7,1,-9,3,-8,7,-4,16,-14,68,-3,25,1,21,6,14,33,58,6,11,2,9,-1,12,-11,27,-4,12,0,10,3,24,-1,11,-3,10,-9,9,-24,18,-19,8,-27,9,-15,12,-8,16,-2,6,-2,5,0,10,3,8,9,12,12,8,13,11,12,5,8,0,17,-1,19,-1,7,0,5,-1,7,1,11,6,10,13,3,16,0,20,-7,29,-7,24,-11,19,-10,15,-31,47,-5,17,-1,34,0,18,0,5,5,9,6,8,6,3,7,1,6,0,11,-4,10,-9,15,-21,13,-12,8,-5,56,-22,31,-5,22,-2,17,2,50,26,15,10,9,11,13,29,5,21,1,10,0,31,2,14,8,12,15,15,10,7,36,13,10,3,78,48,11,2,12,-3,62,-43,19,-5,15,-2,14,3,33,18,7,5,8,9,29,64,3,9,12,54,9,14,24,6,14,0,83,-1,52,0,22,6,12,5,15,11,14,19,18,38,14,27,31,20,8,7,7,10,2,8,-3,14,-4,11,-14,12,-32,14,-10,8,-6,7,-6,11,-4,13,-1,20,7,17,8,11,8,13,2,10,1,8,-1,10,-3,11,-9,31,1,21,1,13,3,29,5,19,5,18,8,15,15,29,8,13,17,11,18,9,16,8,9,5,6,8,5,8,1,10,-2,10,-7,22,-4,19,1,14,1,9,3,5,8,8,8,2,8,-2,14,-7,15,-12,14,-11,13,-6';
+let SIMR=null;
+function simRoute(){if(SIMR)return SIMR;const d=SIMRT.split(',').map(Number),raw=[];let a=0,b=0;
+  for(let i=0;i<d.length;i+=2){a+=d[i];b+=d[i+1];raw.push({lat:a/1e5,lon:b/1e5})}
+  const P=[raw[0]],ST=5;let carry=0;                                           // resample every 5 m
+  for(let i=1;i<raw.length;i++){const A=raw[i-1],B=raw[i],L=hav(A,B);let x=ST-carry;
+    while(x<=L){const f=x/L;P.push({lat:A.lat+(B.lat-A.lat)*f,lon:A.lon+(B.lon-A.lon)*f});x+=ST}carry=L-(x-ST)}
+  const n=P.length,K=new Array(n).fill(0),V=new Array(n);
+  for(let i=4;i<n-4;i++){const t=((brg(P[i],P[i+4])-brg(P[i-4],P[i]))%360+540)%360-180;K[i]=t*D2R/(4*ST)}   // curvature 1/m, + = right
+  const Ks=K.map((k,i)=>{let s=0,c=0;for(let j=Math.max(0,i-2);j<=Math.min(n-1,i+2);j++){s+=K[j];c++}return s/c});
+  for(let i=0;i<n;i++)V[i]=Math.min(60/3.6,Math.max(16/3.6,Math.sqrt(4/Math.max(Math.abs(Ks[i]),1e-4))));
+  V[n-1]=1.5;for(let i=n-2;i>=0;i--)V[i]=Math.min(V[i],Math.sqrt(V[i+1]**2+2*3*ST));
+  V[0]=2;for(let i=1;i<n;i++)V[i]=Math.min(V[i],Math.sqrt(V[i-1]**2+2*1.6*ST));
+  return SIMR={P,K:Ks,V:V.map(v=>v*3.6),len:(n-1)*ST,ST}}
 
 /* ---------- track: one point a second while riding, kept on this phone only (too big for the cloud backup) ----------
    point = [lat, lon, seconds since start, km/h, lean° (+ right, − left)] */
 const TKEY='rider-trk-v1';let TRK=null;
-function trkReset(){TRK={pts:[],last:-9,sim:{lat:25.1510,lon:121.5465,h:35}}}
+function trkReset(){TRK={pts:[],last:-9}}
 function trkAdd(lat,lon,v,t){if(!TRK||t-TRK.last<1)return;TRK.last=t;
   TRK.pts.push([+lat.toFixed(5),+lon.toFixed(5),Math.round(t),Math.round(v||0),Math.round(LN.on||mode==='sim'?LN.lean:0)])}
-// simulated ride: steer from the lean angle (yaw rate = g·tan(lean)/v) so the demo track has real corners
-function trkSim(dts){if(!TRK)return;const s=TRK.sim,v=spd/3.6;
-  if(v>2)s.h=(s.h+9.81*Math.tan(LN.lean*D2R)/v*dts/D2R+360)%360;
-  s.lat+=v*dts*Math.cos(s.h*D2R)/111320;s.lon+=v*dts*Math.sin(s.h*D2R)/(111320*Math.cos(s.lat*D2R));
-  trkAdd(s.lat,s.lon,spd,simT)}
 function trkAll(){try{return JSON.parse(localStorage.getItem(TKEY)||'{}')}catch(e){return {}}}
 function trkSave(){if(!TRK||TRK.pts.length<10)return 0;let p=TRK.pts;
   if(p.length>5000){const k=Math.ceil(p.length/5000);p=p.filter((x,i)=>i%k===0)}
@@ -1151,21 +1187,22 @@ function rpOpen(i){const r=(st.rides||[])[i];if(!r)return;
   if(riding){toast('騎乘中無法回放，停車後再看');return}
   const p=r.id?trkAll()[r.id]:null;
   if(!p||p.length<6){toast('這趟沒有軌跡紀錄（更新前騎的，或距離太短）');return}
-  RP={r,p,cs:findCorners(p),t:0,playing:false,rate:8,raf:0,cur:-1};
+  RP={r,p,cs:findCorners(p),t:p[0][2],playing:false,rate:8,raf:0,cur:-1,v:'3d',gl:null};
+  RP.D=[0];for(let i=1;i<p.length;i++)RP.D.push(RP.D[i-1]+hav({lat:p[i-1][0],lon:p[i-1][1]},{lat:p[i][0],lon:p[i][1]}));
   $('#rpT').textContent=`${r.d} 騎乘回放${r.sim?'（模擬）':''}`;
   $('#rpPos').max=p[p.length-1][2];$('#rpRate').textContent='×'+RP.rate;
   const cs=RP.cs,fast=cs.reduce((a,c)=>!a||c.apex>a.apex?c:a,null),deep=cs.reduce((a,c)=>!a||c.lean>a.lean?c:a,null),dur=p[p.length-1][2];
   const box=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   $('#rpSum').innerHTML=box(r.km+' km','距離')+box(fmtT(dur),'時間')+box(dur>0?Math.round(r.km/(dur/3600)):0,'平均 km/h')+box(r.v,'最高 km/h')+box(cs.length,'彎道')
-    +box(fast?fast.apex+' km/h':'—','最快彎速')+box(`${r.l}° / ${r.r}°`,'左／右最大壓車')+box(deep&&deep.lean?deep.lean+'°':'—','壓最深的彎')+box(cs.length?Math.max(...cs.map(c=>c.g))+' G':'—','最大橫向 G');
+    +box(fast?fast.apex+' km/h':'—','最快彎速')+box(`${r.l}° / ${r.r}°`,'左／右最大壓車')+box(deep&&deep.lean?`第 ${cs.indexOf(deep)+1} 彎 ${deep.lean}°`:'—','壓最深的彎')+box(cs.length?Math.max(...cs.map(c=>c.g))+' G':'—','最大橫向 G');
   $('#rpCorners').innerHTML=cs.length?cs.map((c,k)=>`<li><button data-c="${k}"><span class="n">${k+1}</span>
     <span>${c.dir}彎 ${c.turn}°${c===fast?'<span class="tag">最快</span>':''}${c===deep&&c.lean?'<span class="tag">最深</span>':''}</span>
     <span class="s">半徑約 ${c.r} m・${c.g} G${c.lean?'・壓 '+c.lean+'°':''}</span>
     <span class="v">${c.ein}→<em>${c.apex}</em>→${c.eout}<br><small class="s">入彎→彎心→出彎</small></span></button></li>`).join('')
     :'<li class="sub">這趟沒有明顯的彎道（市區直路或速度太低）。</li>';
   $('#rp').classList.add('on');$('#rp').scrollTop=0;
-  requestAnimationFrame(()=>rpFit(0,p.length-1))}
-function rpClose(){if(!RP)return;cancelAnimationFrame(RP.raf);RP=null;$('#rp').classList.remove('on')}
+  rpView(st.rpView==='2d'?'2d':'3d');rpFrame()}
+function rpClose(){if(!RP)return;cancelAnimationFrame(RP.raf);gl3dStop();RP=null;$('#rp').classList.remove('on')}
 function rpFit(a,b){const box=$('#rpMap'),Wd=box.clientWidth,Ht=box.clientHeight,p=RP.p.slice(Math.max(0,a),b+1);
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;p.forEach(q=>{const x=mx(q[1],0),y=my(q[0],0);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
   const z=Math.max(3,Math.min(17,Math.floor(Math.log2(Math.min((Wd-48)/Math.max(x1-x0,1e-9),(Ht-48)/Math.max(y1-y0,1e-9))))));
@@ -1182,11 +1219,11 @@ function rpDraw(){const {z,cx,cy}=RP.view,box=$('#rpMap'),Wd=box.clientWidth,Ht=
   RP.cs.forEach((c,k)=>{const q=P[c.ia];svg+=`<g class="cn" data-c="${k}"><circle cx="${q[0]}" cy="${q[1]}" r="9"/><text x="${q[0]}" y="${q[1]+4}">${k+1}</text></g>`});
   $('#rpSvg').setAttribute('viewBox',`0 0 ${Wd} ${Ht}`);$('#rpSvg').innerHTML=svg+'<circle id="rpDot" r="7" cx="-20" cy="-20"/>';RP.cur=-2;rpFrame()}
 function rpFrame(){const p=RP.p,t=RP.t;let lo=0,hi=p.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(p[m][2]<=t)lo=m;else hi=m-1}
-  const a=p[lo],b=p[Math.min(p.length-1,lo+1)],f=b[2]>a[2]?Math.min(1,(t-a[2])/(b[2]-a[2])):0,A=RP.P[lo],B=RP.P[Math.min(p.length-1,lo+1)];
-  const d=$('#rpDot');if(d){d.setAttribute('cx',A[0]+(B[0]-A[0])*f);d.setAttribute('cy',A[1]+(B[1]-A[1])*f)}
+  const a=p[lo],b=p[Math.min(p.length-1,lo+1)],f=b[2]>a[2]?Math.max(0,Math.min(1,(t-a[2])/(b[2]-a[2]))):0;
+  const d=$('#rpDot');if(d&&RP.P&&RP.v==='2d'){const A=RP.P[lo],B=RP.P[Math.min(p.length-1,lo+1)];d.setAttribute('cx',A[0]+(B[0]-A[0])*f);d.setAttribute('cy',A[1]+(B[1]-A[1])*f)}
   const v=Math.round(a[3]+(b[3]-a[3])*f),l=Math.round(a[4]+(b[4]-a[4])*f);
-  $('#rpV').textContent=v;$('#rpL').textContent=Math.abs(l)+'°';$('#rpLd').textContent=l>2?'右傾':l<-2?'左傾':'直立';$('#rpTm').textContent=fmtT(t);$('#rpPos').value=t;
-  const k=RP.cs.findIndex(c=>lo>=c.i0&&lo<=c.i1);$('#rpC').textContent=k<0?'直線':`第 ${k+1} 彎・${RP.cs[k].dir}彎`;
+  $('#rpV').textContent=v;$('#rpHv').textContent=v;if(RP.v==='3d')gl3dFrame(lo,f,l);$('#rpL').textContent=Math.abs(l)+'°';$('#rpLd').textContent=l>2?'右傾':l<-2?'左傾':'直立';$('#rpTm').textContent=fmtT(t);$('#rpPos').value=t;
+  const k=RP.cs.findIndex(c=>lo>=c.i0&&lo<=c.i1);$('#rpC').textContent=$('#rpHc').textContent=k<0?'直線':`第 ${k+1} 彎・${RP.cs[k].dir}彎`;
   if(k!==RP.cur){RP.cur=k;document.querySelectorAll('#rpSvg .cn,#rpCorners button').forEach(e=>e.classList.toggle('on',+e.dataset.c===k))}}
 function rpPlay(on){RP.playing=on;$('#rpPlay').textContent=on?'❚❚':'▶';$('#rpPlay').setAttribute('aria-label',on?'暫停':'播放');cancelAnimationFrame(RP.raf);
   if(!on)return;const end=RP.p[RP.p.length-1][2];if(RP.t>=end)RP.t=0;let last=performance.now();
@@ -1198,21 +1235,80 @@ $('#rpPlay').addEventListener('click',()=>RP&&rpPlay(!RP.playing));
 $('#rpRate').addEventListener('click',()=>{if(!RP)return;RP.rate=RP.rate>=32?4:RP.rate*2;$('#rpRate').textContent='×'+RP.rate});
 $('#rpPos').addEventListener('input',e=>{if(!RP)return;RP.t=+e.target.value;rpFrame()});
 $('#rpCorners').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!RP)return;const c=RP.cs[+b.dataset.c];
-  rpPlay(false);rpFit(c.i0-3,c.i1+3);const k=+b.dataset.c,prev=k?RP.cs[k-1].i1+1:0;RP.t=RP.p[Math.max(prev,c.i0-2)][2];rpFrame();$('#rp').scrollTo({top:0,behavior:'smooth'})});
+  rpPlay(false);if(RP.v==='2d')rpFit(c.i0-3,c.i1+3);RP.t=RP.p[c.i0][2];rpFrame();$('#rp').scrollTo({top:0,behavior:'smooth'})});
 $('#leanHist').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)rpOpen(+b.dataset.i)});
+$('#rpView').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b&&RP&&RP.v!==b.dataset.v)rpView(b.dataset.v)});
+addEventListener('resize',()=>{if(RP&&RP.gl)RP.gl.resize()});
+
+/* ---------- 3D replay: the real road in first person. Aerial photos (內政部國土測繪中心) draped over terrain
+   (AWS Terrain Tiles), drawn by MapLibre GL, loaded only when a replay opens in 3D. ---------- */
+const GLV='5.24.1';let glLoad=null;
+function loadGL(){return glLoad||(glLoad=new Promise((ok,no)=>{if(window.maplibregl)return ok();
+  const l=document.createElement('link');l.rel='stylesheet';l.href=`https://unpkg.com/maplibre-gl@${GLV}/dist/maplibre-gl.css`;document.head.appendChild(l);
+  const s=document.createElement('script');s.src=`https://unpkg.com/maplibre-gl@${GLV}/dist/maplibre-gl.js`;
+  s.onload=()=>window.maplibregl?ok():no();s.onerror=()=>{glLoad=null;s.remove();no()};document.head.appendChild(s)}))}
+function hasGL(){try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}}
+function rpView(v){if(!RP)return;RP.v=v;st.rpView=v;save();
+  document.querySelectorAll('#rpView button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-pressed',b.dataset.v===v)});
+  $('#rp3d').hidden=v!=='3d';$('#rpMap').hidden=v!=='2d';$('#rpAll').style.visibility=v==='2d'?'':'hidden';
+  if(v==='2d'){gl3dStop();requestAnimationFrame(()=>{if(RP&&RP.v==='2d'){rpFit(0,RP.p.length-1)}})}else gl3dStart()}
+function gl3dStop(){if(RP&&RP.gl){try{RP.gl.remove()}catch(e){}RP.gl=null}}
+async function gl3dStart(){const msg=$('#rp3dMsg'),R=RP;if(!R||R.gl)return;
+  const fail=t=>{toast(t);if(RP===R)rpView('2d')};
+  if(!hasGL())return fail('這支手機不支援 3D 地圖，改用平面地圖');
+  msg.hidden=false;msg.textContent='載入 3D 實景地圖…';
+  try{await loadGL()}catch(e){return fail(navigator.onLine?'3D 地圖載入失敗，改用平面地圖':'沒有網路，改用平面地圖')}
+  if(RP!==R||R.v!=='3d'||R.gl)return;
+  const p=R.p,feats=[];let cur=null,line=null;
+  p.forEach((q,i)=>{const c=spdCol(q[3]);if(c!==cur){cur=c;line=i?[[p[i-1][1],p[i-1][0]]]:[];feats.push({type:'Feature',properties:{c},geometry:{type:'LineString',coordinates:line}})}line.push([q[1],q[0]])});
+  let map;
+  try{map=R.gl=new maplibregl.Map({container:'rpGL',interactive:false,pixelRatio:Math.min(devicePixelRatio||1,2),maxPitch:89,fadeDuration:0,
+    attributionControl:{compact:true},center:[p[0][1],p[0][0]],zoom:16,pitch:60,
+    style:{version:8,
+      sources:{
+        photo:{type:'raster',tiles:['https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'航照 © 內政部國土測繪中心'},
+        dem:{type:'raster-dem',tiles:['https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png'],tileSize:256,encoding:'terrarium',maxzoom:15,attribution:'地形 © Mapzen／AWS Terrain Tiles'},
+        trk:{type:'geojson',data:{type:'FeatureCollection',features:feats.filter(f=>f.geometry.coordinates.length>1)}}},
+      layers:[{id:'bg',type:'background',paint:{'background-color':'#1b2026'}},
+        {id:'photo',type:'raster',source:'photo',paint:{'raster-saturation':-.15,'raster-contrast':.08}},
+        {id:'trk',type:'line',source:'trk',layout:{'line-join':'round','line-cap':'round'},
+          paint:{'line-color':['get','c'],'line-opacity':.75,'line-width':['interpolate',['linear'],['zoom'],14,1.5,18,2.5,22,3]}}],
+      terrain:{source:'dem',exaggeration:1},
+      sky:{'sky-color':'#2b4a6a','horizon-color':'#b8cde0','fog-color':'#8197a9','sky-horizon-blend':.55,'horizon-fog-blend':.6,'fog-ground-blend':.35}}})}
+  catch(e){R.gl=null;return fail('3D 地圖無法啟動，改用平面地圖')}
+  R.ee=null;R.el=null;R.rl=0;
+  map.on('load',()=>{if(RP!==R)return;msg.hidden=true;const a=document.querySelector('#rp3d .maplibregl-ctrl-attrib');if(a)a.classList.remove('maplibregl-compact-show');rpFrame()});
+  map.on('idle',()=>{if(RP===R&&!R.playing)rpFrame()});
+  map.on('error',()=>{});   // a missing tile is not worth a message
+  setTimeout(()=>{if(RP===R&&R.gl===map&&!msg.hidden)msg.textContent='地圖還在載入，網路慢時要等一下…'},8000)}
+// position at distance d (m) along the track, as [lon, lat]
+function rpAt(d){const D=RP.D,p=RP.p,n=p.length-1;if(d<=0)return [p[0][1],p[0][0]];if(d>=D[n])return [p[n][1],p[n][0]];
+  let a=0,b=n;while(a<b){const m=(a+b+1)>>1;if(D[m]<=d)a=m;else b=m-1}
+  const q=p[a],r=p[Math.min(n,a+1)],L=D[Math.min(n,a+1)]-D[a],g=L>0?(d-D[a])/L:0;return [q[1]+(r[1]-q[1])*g,q[0]+(r[0]-q[0])*g]}
+// camera at the rider about 12 m above the ground, looking 35 m up the road. Terrain data is ~30 m, so a real eye height
+// would put the hillside of every mountain bend in front of the lens.
+function gl3dFrame(lo,f,lean){const R=RP,map=R&&R.gl;if(!map||!map.isStyleLoaded())return;
+  const D=R.D,n=R.p.length-1,s=D[lo]+(D[Math.min(n,lo+1)]-D[lo])*f;
+  const eye=rpAt(s),look=rpAt(Math.min(D[n],s+35));
+  if(hav({lat:eye[1],lon:eye[0]},{lat:look[1],lon:look[0]})<12)return;     // stopped at the very end
+  const el=(ll,k)=>{const e=map.queryTerrainElevation(ll);if(e==null)return R[k]==null?0:R[k];
+    R[k]=R[k]==null||Math.abs(e-R[k])>40?e:R[k]+(e-R[k])*.25;return R[k]};
+  const ee=el(eye,'ee'),le=el(look,'el');
+  R.rl+=(lean*.55-R.rl)*.3;
+  try{const co=map.calculateCameraOptionsFromTo(new maplibregl.LngLat(eye[0],eye[1]),ee+12,new maplibregl.LngLat(look[0],look[1]),le);
+    map.jumpTo({...co,roll:R.rl})}catch(e){}}
 
 /* ---------- rain ---------- */
 const lvOf=p=>p<10?0:p<30?1:p<50?2:p<70?3:p<90?4:5;
-const SAY=['太陽公公上班了，雨衣在家休息，防曬記得擦。','應該不會下，不過雨衣放車廂又不佔位子。','天空在猶豫要不要下，帶著雨衣比較安心。','降雨機率過半，不帶雨衣就是在賭運氣。','雨衣、鞋套全上，今天是雨中騎士。','這雨量建議改搭捷運；硬要騎的話，蛙鞋都穿上吧。'];
+const SAY=['太陽公公上班了，雨衣在家休息，防曬記得擦。','應該不會下，不過雨衣放車廂又不佔位子。','天空在猶豫要不要下，帶著雨衣比較安心。','降雨機率過半，不帶雨衣就是在賭運氣。','雨衣、鞋套全上，當個雨中騎士。','這雨量建議改搭捷運；硬要騎的話，蛙鞋都穿上吧。'];
 const hourOf=t=>Math.max(6,Math.min(21,parseInt((t||'7').split(':')[0],10)||7));
-let popOverride=null;
 function commutePop(){return Math.max(HOURS[hourOf(st.t1)-6],HOURS[hourOf(st.t2)-6])}
 function renderRain(){
-  const p=popOverride??commutePop(),lv=lvOf(p);
+  const p=commutePop(),lv=lvOf(p);
   document.querySelectorAll('#sky [data-lv],#sky [data-mx]').forEach(g=>{const mn=+(g.dataset.lv??0),mx=+(g.dataset.mx??5);g.style.opacity=lv>=mn&&lv<=mx?1:0});
   $('#drops').classList.toggle('go',lv>=3);
   $('#sky').style.background=lv>=3?'color-mix(in srgb,#7d8a99 45%,var(--sky))':'';
-  $('#say').textContent=SAY[lv];$('#popV').textContent=p+'%';$('#popR').value=p;
+  $('#say').textContent=SAY[lv];$('#popV').textContent=p+'%';
   const u='<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0Z" fill="F"/><path d="M12 12v7a2 2 0 0 0 4 0" fill="none" stroke="var(--mute)" stroke-width="2"/></svg>';
   $('#umb').innerHTML=[1,2,3,4,5].map(i=>u.replace('F',i<=lv?'var(--red)':'var(--line)')).join('');
   $('#umb').setAttribute('aria-label','雨衣指數 '+lv+' / 5');
@@ -1223,11 +1319,12 @@ function renderRain(){
   const pw=HOURS[h2-6]>=HOURS[h1-6]?[st.t2,HOURS[h2-6]]:[st.t1,HOURS[h1-6]];
   const [hh,mm]=st.t1.split(':').map(Number);const pre=new Date(2000,0,1,hh,mm-30);
   $('#pushT').textContent=`${pre.getHours()}:${String(pre.getMinutes()).padStart(2,'0')}・出門前提醒`;
-  $('#pushB').textContent=pw[1]>=50?`${wxDay} ${pw[0]} 降雨機率 ${pw[1]}%，雨衣記得放車廂！`:`${wxDay} ${pw[0]} 降雨機率 ${pw[1]}%，應該是好天氣。`;
+  $('#pushB').textContent=`${wxDay} ${pw[0]} 降雨機率 ${pw[1]}%，`+(pw[1]>=50?'雨衣記得放車廂！':pw[1]>=30?'可能會下，雨衣帶著比較安心。':'應該是好天氣。');
+  const out=[st.t1,st.t2].filter(t=>{const h=parseInt(t,10);return h<6||h>21});
+  $('#wxRange').hidden=!out.length;$('#wxRange').textContent=out.length?`圖表只有 6～21 點，${out.join('、')} 用最接近的時段估算。`:'';
   $('#streak').innerHTML=`下雨天帶對雨衣：連續 <b class="num" style="font-size:22px">${st.streak}</b> 天`;
   $('#brought').disabled=st.brought;$('#brought').textContent=st.brought?'今天已記錄':'今天有帶';
 }
-$('#popR').addEventListener('input',e=>{popOverride=+e.target.value;renderRain()});
 
 /* ---------- real forecast ----------
    Open-Meteo hourly precipitation probability (no API key; free for non-commercial use, see README).
@@ -1293,7 +1390,7 @@ function renderMap(popStamp){
   drawMap();
   const c=COUNTIES.find(c=>c[0]===st.sel)||COUNTIES[0];const [n,full,N,,,lm]=c;const got=st.towns[n]||0,has=st.stamps.includes(n);
   $('#cty').innerHTML=`<div class="row" style="flex-wrap:nowrap;align-items:center;gap:14px"><div style="flex:1"><h3>${full}</h3><div class="sub" style="margin:0 0 6px">已解鎖 <b>${got}</b> / ${N} 個鄉鎮區</div><div class="meter"><i style="width:${(got/N*100).toFixed(1)}%"></i></div></div><div class="stamp ${has?(popStamp?'pop':''):'no'}">${has?lm:'尚未蓋章'}</div></div>
-   <div class="row" style="margin-top:12px"><button id="addTown" ${got>=N?'disabled':''}>${got>=N?'全部解鎖了':'模擬騎進新鄉鎮'}</button><button id="addStamp" class="pri" ${has?'disabled':''}>${has?'已蓋 '+lm:'模擬抵達 '+lm}</button></div>`;
+   `+(st.demo?`<div class="row" style="margin-top:12px"><button id="addTown" ${got>=N?'disabled':''}>${got>=N?'全部解鎖了':'模擬騎進新鄉鎮'}</button><button id="addStamp" class="pri" ${has?'disabled':''}>${has?'已蓋 '+lm:'模擬抵達 '+lm}</button></div>`:'<p class="sub" style="margin:10px 0 0;font-size:13px">騎到新的鄉鎮自動解鎖、抵達景點自動蓋章，即將推出。</p>');
   $('#badges').innerHTML=BADGES.map(([t,ic,list])=>{const ok=list.every(x=>st.towns[x]>0);return `<div class="badge ${ok?'got':''}"><i>${ic}</i>${t}</div>`}).join('');
 }
 $('#cty').addEventListener('click',e=>{const n=st.sel,c=COUNTIES.find(c=>c[0]===n);if(!c)return;
@@ -1311,16 +1408,16 @@ function renderFuel(){
   $('#kpi').innerHTML=`<div><b>${s.avg?s.avg.toFixed(1):'–'}</b><span>平均 km/L</span></div><div><b>${s.perKm?s.perKm.toFixed(2):'–'}</b><span>每公里 元</span></div><div><b>${fmt(s.month)}</b><span>本月油錢 元</span></div>`;
   const SRC={inv:['電子發票','inv'],ph:['拍照辨識','ph'],m:['手動','']};
   $('#fl').innerHTML=[...s.f].reverse().map(x=>{const e=s.legs.get(x),sr=SRC[x.s]||SRC.m,idx=st.fills.indexOf(x);
-    return `<li><div><b class="nw">${esc(x.d.slice(5).replace('-','/'))}</b><span class="src ${sr[1]}">${sr[0]}</span><br><small>${x.st?esc(x.st)+'・':''}${fmt(x.o)} km・${(+x.l).toFixed(2)} L・${fmt(x.l*x.p)} 元</small></div><b class="num nw" style="font-size:22px;color:${e&&e>=s.avg?'var(--go)':'var(--ink)'}">${e?e.toFixed(1):'–'}</b><button class="x" data-del="${idx}" aria-label="刪除">刪除</button></li>`}).join('')||'<li class="sub">還沒有紀錄，同步發票或新增一筆。</li>';
+    return `<li><div><b class="nw">${esc(x.d.slice(5).replace('-','/'))}</b><span class="src ${sr[1]}">${sr[0]}</span><br><small>${x.st?esc(x.st)+'・':''}${fmt(x.o)} km・${(+x.l).toFixed(2)} L・${fmt(x.l*x.p)} 元</small></div><b class="num nw" style="font-size:22px;color:${e&&e>=s.avg?'var(--go)':'var(--ink)'}">${e?e.toFixed(1):'–'}</b><button class="x" data-del="${idx}" aria-label="刪除">刪除</button></li>`}).join('')||'<li class="sub">還沒有紀錄，加完油在上面記一筆。</li>';
   $('#fD').value=today();const last=s.f[s.f.length-1];if(!$('#fP').value)$('#fP').value=last?last.p:30;$('#fO').placeholder='目前 '+st.odo;
 }
 $('#ff').addEventListener('submit',e=>{e.preventDefault();const o=+$('#fO').value,l=+$('#fL').value,p=+$('#fP').value;if(!(o>0&&l>0&&p>=0))return;
   st.fills.push({d:$('#fD').value||today(),o,l,p,s:$('#ff').dataset.src||'m'});delete $('#ff').dataset.src;st.odo=Math.max(st.odo,o);$('#fO').value='';$('#fL').value='';save();renderFuel();renderCare();toast('已記一筆')});
-$('#fl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;st.fills.splice(+b.dataset.del,1);save();renderFuel()});
-$('#sync').addEventListener('click',()=>{const lastO=Math.max(0,...st.fills.map(f=>f.o));
+$('#fl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const x=st.fills[+b.dataset.del];if(!x||!confirm(`刪除 ${x.d.slice(5).replace('-','/')} 這筆加油紀錄？`))return;st.fills.splice(+b.dataset.del,1);save();renderFuel()});
+$('#sync').addEventListener('click',()=>{if(!st.demo){toast('電子發票載具還沒接上財政部服務，請先手動記帳或拍收據');return}const lastO=Math.max(0,...st.fills.map(f=>f.o));
   if(st.odo<=lastO+20){toast('目前沒有新的加油發票（先去騎一段再試）');return}
   const [n,l,p]=INVOICES[st.inv%INVOICES.length];st.inv++;
-  st.fills.push({d:today(),o:st.odo,l,p,s:'inv',st:n});save();renderFuel();toast(`從載具找到 1 張加油發票：${n} ${fmt(l*p)} 元`)});
+  st.fills.push({d:today(),o:st.odo,l,p,s:'inv',st:n});save();renderFuel();toast(`示範：從載具找到 1 張加油發票 ${n} ${fmt(l*p)} 元（假資料）`)});
 
 /* ---------- AI (sample capability) ---------- */
 let ai=null,aiImg=false;
@@ -1328,9 +1425,9 @@ let ai=null,aiImg=false;
   if(ai){try{const lim=await ai.limits?.();aiImg=!!(lim&&lim.images)}catch(e){aiImg=false}}
   aiState()})();
 function aiState(){
-  $('#aiNote').textContent=ai?'':'AI 顧問目前只在 claude.ai 版本可以使用，iPhone App 版需要之後加上後端服務；下面是示範對話。';
+  $('#aiNote').textContent=ai?'':'AI 顧問即將推出，下面是示範對話，不是你的車的實際狀況。';
   $('#send').disabled=!ai;$('#picBtn').style.display=ai&&aiImg?'':'none';
-  $('#ocrMsg').textContent=ai&&aiImg?'':'拍收據辨識目前只在 claude.ai 版本可以使用，這裡請手動輸入。';
+  $('#ocrMsg').textContent=ai&&aiImg?'':'拍收據辨識即將推出，這裡請手動輸入。';
   $('#ocrBtn').style.opacity=ai&&aiImg?1:.5;
 }
 $('#ocr').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
@@ -1441,7 +1538,7 @@ $('#petPat').addEventListener('click',pat);$('#petSvg').addEventListener('click'
 /* ---------- onboarding ---------- */
 let ob=null;
 const idleText=()=>`嗨 ${st.user?st.user.nick:'騎士'}，今天騎 ${bikeName(st.bike)}；按下開始模擬一段路線`;
-function openOb(step){ob={step,nick:st.user?st.user.nick:'',b:{...st.bike},odo:st.odo};$('#ob').classList.add('on');$('#ob').scrollTop=0;obRender()}
+function openOb(step){ob={step,nick:st.user?st.user.nick:'',b:{...st.bike},odo:st.user?st.odo:null};if(!st.user)ob.b.plate='';$('#ob').classList.add('on');$('#ob').scrollTop=0;obRender()}
 function closeOb(){$('#ob').classList.remove('on');ob=null}
 function obShow(){const b=ob.b;$('#obShow').innerHTML=showroom(b);$('#plateRule').textContent='車牌顏色依規定自動判斷：'+plateStyle(b)[2];
   $('#obColorBox').hidden=!!b.photo;$('#obNoPhoto').hidden=!b.photo}
@@ -1456,7 +1553,7 @@ function obRender(){
   $('#obTypes').innerHTML=TYPES.map(([k,n])=>`<button type="button" data-ty="${k}" aria-pressed="${b.type===k}">${bikeSVG(k,'#8a9099',n)}${n}</button>`).join('');
   $('#obCcBox').hidden=b.type==='ev';$('#obCc').value=b.cc||'';$('#obCc').disabled=!other;
   $('#obYear').innerHTML=Array.from({length:22},(_,i)=>2026-i).map(y=>`<option ${y===+b.year?'selected':''}>${y}</option>`).join('');
-  $('#obOdo').value=ob.odo;
+  $('#obOdo').value=ob.odo??'';$('#obOdo').placeholder='例如 3500';
   $('#obPrice').textContent=!other&&b.price?`新車建議售價約 NT$${fmt(b.price)}（以官網為準），對應機車卡等級 ${tierOf(b.price)[0]}`:'';
   $('#obColors').innerHTML=COLORS.map(([c,n])=>`<button type="button" data-col="${c}" aria-label="${n}" aria-pressed="${b.color===c}" style="background:${c}"></button>`).join('');
   $('#obPlate').value=b.plate||'';$('#obErr1').textContent='';$('#obErr2').textContent='';
@@ -1464,14 +1561,14 @@ function obRender(){
 }
 const setModel=m=>Object.assign(ob.b,{brand:m[0],model:m[1],type:m[2],cc:m[3],price:m[4]});
 $('#obN1').addEventListener('click',()=>{const n=$('#obNick').value.trim();if(!n){$('#obErr1').textContent='請輸入暱稱';return}ob.nick=n.slice(0,12);ob.step=2;obRender()});
-$('#obSkip').addEventListener('click',()=>{st.user={nick:'騎士'};save();closeOb();$('#rideSub').textContent=idleText();renderCards();autoRide()});
+$('#obSkip').addEventListener('click',()=>{st.user={nick:'騎士'};st.demo=true;save();closeOb();$('#rideSub').textContent=idleText();renderCards();renderMap();autoRide()});
 $('#obBrand').addEventListener('change',e=>{const v=e.target.value;if(v==='其他'){Object.assign(ob.b,{brand:'其他',model:'',price:0})}else setModel(MODELS.find(m=>m[0]===v));obRender()});
 $('#obModel').addEventListener('change',e=>{const m=MODELS.find(m=>m[0]===ob.b.brand&&m[1]===e.target.value);if(m)setModel(m);obRender()});
 $('#obOther').addEventListener('input',e=>{ob.b.model=e.target.value.trim().slice(0,24)});
 $('#obTypes').addEventListener('click',e=>{const t=e.target.closest('[data-ty]');if(!t)return;ob.b.type=t.dataset.ty;if(ob.b.type==='ev')ob.b.cc=0;obRender()});
 $('#obCc').addEventListener('input',e=>{ob.b.cc=+e.target.value||0});
 $('#obYear').addEventListener('change',e=>{ob.b.year=+e.target.value});
-$('#obOdo').addEventListener('input',e=>{ob.odo=Math.max(0,+e.target.value||0)});
+$('#obOdo').addEventListener('input',e=>{ob.odo=e.target.value===''?null:Math.max(0,+e.target.value||0)});
 $('#obN2').addEventListener('click',()=>{const b=ob.b;
   if(b.brand==='其他'&&!b.model){$('#obErr2').textContent='請輸入品牌與車款名稱';return}
   if(b.type!=='ev'&&!(b.cc>=49)){$('#obErr2').textContent='請輸入排氣量';return}
@@ -1488,13 +1585,18 @@ const onObPhoto=async e=>{const f=e.target.files[0];e.target.value='';if(!f)retu
   try{ob.b.photo=await shrink(f);obShow()}catch(err){toast('這張照片讀不到，換一張試試')}};
 $('#obPhoto').addEventListener('change',onObPhoto);$('#obPhotoLib').addEventListener('change',onObPhoto);
 $('#obNoPhoto').addEventListener('click',()=>{ob.b.photo='';obShow()});
+// the sample rides, fills, towns, stamps and pet history are only for people who skip to the demo
+function cleanStart(){Object.assign(st,{fills:[],rides:[],stamps:[],streak:0,brought:false,inv:0,tix:0,pity:0,cards:{},odoF:0,demo:false,
+  towns:Object.fromEntries(Object.keys(st.towns||{}).map(k=>[k,0])),
+  pet:{name:'小油',xp:0,mood:70,wear:[],fine:0,patDay:'',pats:0,log:[]}});try{localStorage.removeItem(TKEY)}catch(e){}}
 $('#obDone').addEventListener('click',()=>{
   const first=!st.user,b=ob.b,changed=st.bike.type!==b.type;
-  st.bike=b;st.odo=ob.odo;st.user={nick:ob.nick||'騎士'};
+  if(first)cleanStart();
+  st.bike=b;st.odo=Math.round(ob.odo||0);st.user={nick:ob.nick||'騎士'};
   if(changed||first)st.care=CARE_T[b.type].map(([n,e])=>({n,e,l:st.odo}));
   if(first)st.tix+=3;
   try{localStorage.setItem(KEY,JSON.stringify(st))}catch(err){if(b.photo&&err&&err.name==='QuotaExceededError'){st.bike.photo='';save();toast('手機空間不足，照片沒存到，先用示意圖')}}
-  closeOb();renderCare();renderFuel();renderCards();$('#rideSub').textContent=idleText();
+  closeOb();renderCare();renderFuel();renderCards();renderMap();renderPet();renderRain();renderLeanHist();$('#rideSub').textContent=idleText();
   if(first)toast(`歡迎 ${st.user.nick}！${bikeName(b)} 已停進車庫，送你 3 張抽卡券`);else toast('車輛資料已更新');
   if(first)setTimeout(autoRide,1800);
 });
